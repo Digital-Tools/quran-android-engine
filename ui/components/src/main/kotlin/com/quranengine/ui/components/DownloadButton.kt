@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.ui.theme.QuranTheme
 
 enum class DownloadState {
@@ -33,7 +34,7 @@ fun DownloadButton(
             DownloadState.NOT_DOWNLOADED -> {
                 Icon(
                     imageVector = Icons.Default.ArrowDownward,
-                    contentDescription = "Download",
+                    contentDescription = tr("Download"),
                     tint = identity,
                 )
             }
@@ -47,7 +48,7 @@ fun DownloadButton(
                     )
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Cancel",
+                        contentDescription = tr("Cancel"),
                         tint = identity,
                         modifier = Modifier.size(14.dp),
                     )
@@ -56,7 +57,7 @@ fun DownloadButton(
             DownloadState.DOWNLOADED -> {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Downloaded",
+                    contentDescription = tr("Downloaded"),
                     tint = identity,
                 )
             }

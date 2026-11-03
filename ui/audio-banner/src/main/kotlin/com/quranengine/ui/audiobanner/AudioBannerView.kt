@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.ui.theme.QuranTheme
 import com.quranengine.ui.theme.audioBannerBackground
 
@@ -144,7 +145,7 @@ private fun PlayingContent(
             TransportIconButton(onClick = onStop) {
                 Icon(
                     imageVector = Icons.Default.Stop,
-                    contentDescription = "Stop",
+                    contentDescription = tr("Stop"),
                     tint = gold,
                     modifier = Modifier.size(26.dp),
                 )
@@ -164,7 +165,7 @@ private fun PlayingContent(
             TransportIconButton(onClick = onBackward) {
                 Icon(
                     imageVector = Icons.Default.FastRewind,
-                    contentDescription = "Previous",
+                    contentDescription = tr("Previous"),
                     tint = gold,
                     modifier = Modifier.size(28.dp),
                 )
@@ -180,7 +181,7 @@ private fun PlayingContent(
             TransportIconButton(onClick = onForward) {
                 Icon(
                     imageVector = Icons.Default.FastForward,
-                    contentDescription = "Next",
+                    contentDescription = tr("Next"),
                     tint = gold,
                     modifier = Modifier.size(28.dp),
                 )
@@ -195,7 +196,7 @@ private fun PlayingContent(
             TransportIconButton(onClick = onMore) {
                 Icon(
                     imageVector = Icons.Default.MoreHoriz,
-                    contentDescription = "More options",
+                    contentDescription = tr("More options"),
                     tint = gold,
                     modifier = Modifier.size(28.dp),
                 )
@@ -221,7 +222,7 @@ private fun ReadyToPlayContent(
         TransportIconButton(onClick = onPlay) {
             Icon(
                 imageVector = Icons.Default.PlayArrow,
-                contentDescription = "Play",
+                contentDescription = tr("Play"),
                 tint = gold,
                 modifier = Modifier.size(30.dp),
             )
@@ -254,7 +255,7 @@ private fun ReadyToPlayContent(
         TransportIconButton(onClick = onMore) {
             Icon(
                 imageVector = Icons.Default.MoreHoriz,
-                contentDescription = "More options",
+                contentDescription = tr("More options"),
                 tint = gold,
                 modifier = Modifier.size(28.dp),
             )
@@ -276,7 +277,7 @@ private fun DownloadingContent(
         TransportIconButton(onClick = onCancel) {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = "Cancel download",
+                contentDescription = tr("Cancel download"),
                 tint = gold,
                 modifier = Modifier.size(26.dp),
             )
@@ -295,7 +296,7 @@ private fun DownloadingContent(
                 trackColor = gold.copy(alpha = 0.2f),
             )
             Text(
-                text = "Downloading…",
+                text = tr("Downloading…"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = QuranTheme.colors.text,
             )

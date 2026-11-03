@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.model.qurantext.QuranMode
 import com.quranengine.ui.theme.QuranTheme
 
@@ -51,7 +52,7 @@ fun PageMenuSheet(
         )
         ReaderMenuItem(
             icon = Icons.Outlined.Tune,
-            label = "Manage Translations",
+            label = tr("Manage Translations"),
             onClick = {
                 onManageTranslations()
                 onDismiss()
@@ -74,7 +75,7 @@ fun PageMenuSheet(
         )
         ReaderMenuItem(
             icon = Icons.Outlined.AccessTime,
-            label = "Prayer Times",
+            label = tr("Prayer Times"),
             subtitle = "view schedule",
             onClick = {
                 onOpenPrayerTimes()

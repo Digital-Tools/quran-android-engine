@@ -10,14 +10,20 @@ object QuranHostContract {
     private const val EXTRA_FORCE_DARK_MODE = "com.quranengine.embeddedhost.extra.FORCE_DARK_MODE"
     private const val EXTRA_SHOW_CLOSE_BUTTON = "com.quranengine.embeddedhost.extra.SHOW_CLOSE_BUTTON"
     private const val EXTRA_LAST_PAGE = "com.quranengine.embeddedhost.extra.LAST_PAGE"
+    private const val EXTRA_LANGUAGE = "com.quranengine.embeddedhost.extra.LANGUAGE"
 
     fun createIntent(
         context: Context,
         initialPage: Int? = null,
         forceDarkMode: Boolean? = null,
         showCloseButton: Boolean = false,
+        /** The host app's own language code ("sw", "en"); the reader's words follow it. */
+        language: String? = null,
     ): Intent =
         Intent(context, QuranHostActivity::class.java).apply {
+            if (language != null) {
+                putExtra(EXTRA_LANGUAGE, language)
+            }
             if (initialPage != null) {
                 putExtra(EXTRA_INITIAL_PAGE, initialPage)
             }
@@ -34,6 +40,8 @@ object QuranHostContract {
         intent?.takeIf { it.hasExtra(EXTRA_FORCE_DARK_MODE) }?.let { source ->
             if (source.getBooleanExtra(EXTRA_FORCE_DARK_MODE, false)) AppearanceMode.DARK else AppearanceMode.LIGHT
         }
+
+    internal fun language(intent: Intent?): String? = intent?.getStringExtra(EXTRA_LANGUAGE)
 
     internal fun showCloseButton(intent: Intent?): Boolean =
         intent?.getBooleanExtra(EXTRA_SHOW_CLOSE_BUTTON, false) ?: false

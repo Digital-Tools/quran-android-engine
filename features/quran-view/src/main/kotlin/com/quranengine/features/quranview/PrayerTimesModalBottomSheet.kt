@@ -37,6 +37,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quranengine.core.localization.tr
+import com.quranengine.core.localization.trf
 import com.quranengine.ui.theme.QuranTheme
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -59,7 +61,7 @@ fun PrayerTimesModalBottomSheet(
     val locationName = remember {
         prefs.getString("flutter.mizan_prayer_times_location", null)?.takeIf { it.isNotEmpty() }
             ?: prefs.getString("mizan_prayer_times_location", null)?.takeIf { it.isNotEmpty() }
-            ?: "Your Location"
+            ?: tr("Your Location")
     }
 
     val nextPrayerName = remember {
@@ -102,14 +104,14 @@ fun PrayerTimesModalBottomSheet(
 
     val nextPrayerMillis = parseIsoToMillis(nextPrayerTimeStr)
     val countdownText = remember(nowMillis, nextPrayerMillis) {
-        if (nextPrayerMillis == null) "Soon"
+        if (nextPrayerMillis == null) tr("Soon")
         else {
             val diffSecs = ((nextPrayerMillis - nowMillis) / 1000).coerceAtLeast(0)
             val hours = diffSecs / 3600
             val mins = (diffSecs % 3600) / 60
             val secs = diffSecs % 60
-            if (hours > 0) String.format(Locale.US, "%dh %02dm %02ds", hours, mins, secs)
-            else String.format(Locale.US, "%dm %02ds", mins, secs)
+            if (hours > 0) trf("%dh %02dm %02ds", hours, mins, secs)
+            else trf("%dm %02ds", mins, secs)
         }
     }
 
@@ -158,7 +160,7 @@ fun PrayerTimesModalBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.LocationOn,
-                        contentDescription = "Location",
+                        contentDescription = tr("Location"),
                         tint = QuranTheme.mizanGold,
                         modifier = Modifier.size(14.dp),
                     )
@@ -172,7 +174,7 @@ fun PrayerTimesModalBottomSheet(
 
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "Today's Schedule",
+                        text = tr("Today's Schedule"),
                         color = Color(0xFFF1D4BC),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
@@ -218,7 +220,7 @@ fun PrayerTimesModalBottomSheet(
                 )
                 Column {
                     Text(
-                        text = "NEXT PRAYER: " + nextPrayerName.uppercase(Locale.US),
+                        text = tr("NEXT PRAYER: ") + tr(nextPrayerName).uppercase(Locale.US),
                         color = QuranTheme.mizanGold,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
@@ -226,7 +228,7 @@ fun PrayerTimesModalBottomSheet(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "in " + countdownText,
+                        text = trf("in %s", countdownText),
                         color = Color.White,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
@@ -266,7 +268,7 @@ fun PrayerTimesModalBottomSheet(
                                 )
                             }
                             Text(
-                                text = name,
+                                text = tr(name),
                                 color = if (isActive) QuranTheme.mizanGold else Color.White,
                                 fontSize = 14.sp,
                                 fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,

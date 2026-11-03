@@ -6,6 +6,7 @@ plugins {
 android { namespace = "com.quranengine.features.notes" }
 
 dependencies {
+    implementation(project(":core:localization"))
     implementation(project(":ui:theme"))
     implementation(project(":ui:components"))
     implementation(project(":model:quran-kit"))

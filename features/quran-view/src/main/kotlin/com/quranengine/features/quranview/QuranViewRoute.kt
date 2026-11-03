@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import com.quranengine.core.audioplayer.Runs
+import com.quranengine.core.localization.tr
 import com.quranengine.features.audiobanner.AudioBannerViewModel
 import com.quranengine.features.qurancontent.ContentPageView
 import com.quranengine.features.quranimage.ContentImageView
@@ -88,7 +89,7 @@ fun QuranViewRoute(
 
     LaunchedEffect(audioError) {
         val error = audioError ?: return@LaunchedEffect
-        viewModel.showMessage(error.localizedMessage ?: "Unable to play this verse.")
+        viewModel.showMessage(error.localizedMessage ?: tr("Unable to play this verse."))
         audioBannerViewModel.dismissError()
     }
 
@@ -162,7 +163,7 @@ fun QuranViewRoute(
             },
             onCopy = { ayahs ->
                 viewModel.copyAyah(ayahs.first()) { text ->
-                    clipboardManager.setPrimaryClip(ClipData.newPlainText("Quran ayah", text))
+                    clipboardManager.setPrimaryClip(ClipData.newPlainText(tr("Quran ayah"), text))
                 }
                 dismissAyahMenu()
             },

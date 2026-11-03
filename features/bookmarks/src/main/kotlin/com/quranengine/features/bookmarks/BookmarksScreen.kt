@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.domain.qurantextkit.englishName
 import com.quranengine.domain.qurantextkit.plainArabicName
 import com.quranengine.model.quranannotations.PageBookmark
@@ -73,7 +74,7 @@ fun BookmarksScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Bookmarks",
+                        text = tr("Bookmarks"),
                         color = QuranTheme.colors.text,
                     )
                 },
@@ -82,7 +83,7 @@ fun BookmarksScreen(
                         IconButton(onClick = onNavigateToNotes) {
                             Icon(
                                 imageVector = Icons.Outlined.StickyNote2,
-                                contentDescription = "Notes",
+                                contentDescription = tr("Notes"),
                                 tint = QuranTheme.colors.secondaryText,
                             )
                         }
@@ -91,7 +92,7 @@ fun BookmarksScreen(
                         IconButton(onClick = { viewModel.deleteAllBookmarks() }) {
                             Icon(
                                 imageVector = Icons.Default.DeleteSweep,
-                                contentDescription = "Delete all bookmarks",
+                                contentDescription = tr("Delete all bookmarks"),
                                 tint = QuranTheme.colors.secondaryText,
                             )
                         }
@@ -106,8 +107,8 @@ fun BookmarksScreen(
     ) { padding ->
         if (bookmarks.isEmpty()) {
             DataUnavailableView(
-                title = "No Bookmarks",
-                message = "Pages you bookmark will appear here.",
+                title = tr("No Bookmarks"),
+                message = tr("Pages you bookmark will appear here."),
                 modifier = Modifier.padding(padding),
                 image = {
                     Icon(
@@ -127,7 +128,7 @@ fun BookmarksScreen(
             ) {
                 NoorSection(
                     items = bookmarks,
-                    title = "Saved Pages",
+                    title = tr("Saved Pages"),
                 ) { bookmark ->
                     SwipeToDeleteBookmarkItem(
                         bookmark = bookmark,
@@ -178,7 +179,7 @@ private fun SwipeToDeleteBookmarkItem(
                 if (dismissState.targetValue == SwipeToDismissBoxValue.EndToStart) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = tr("Delete"),
                         tint = MaterialTheme.colorScheme.onError,
                     )
                 }

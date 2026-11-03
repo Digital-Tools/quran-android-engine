@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.quranengine.app.MainViewModel
+import com.quranengine.core.localization.AppLanguage
 import com.quranengine.data.annotation.persistence.LastPagePersistence
 import com.quranengine.domain.readingservice.ReadingResourcesService
 import com.quranengine.domain.translationservice.QuranContentBootstrap
@@ -29,6 +30,8 @@ class QuranHostActivity : ComponentActivity() {
     @Inject lateinit var readingResourcesService: ReadingResourcesService
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The reader's words follow the host app's language (before any UI).
+        AppLanguage.code = QuranHostContract.language(intent) ?: "en"
         super.onCreate(savedInstanceState)
         quranContentBootstrap.start()
         // Usually already started by the host app at launch; started once.

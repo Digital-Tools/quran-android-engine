@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.domain.readingservice.ReadingResourcesService.ResourceStatus
 import com.quranengine.ui.theme.QuranTheme
 
@@ -58,7 +59,7 @@ internal fun ReadingDownloadCard(
                         color = QuranTheme.mizanGold,
                     )
                     Text(
-                        text = "Only once: after this the Quran works offline.",
+                        text = tr("Only once: after this the Quran works offline."),
                         style = MaterialTheme.typography.bodySmall,
                         color = QuranTheme.colors.secondaryText,
                         textAlign = TextAlign.Center,
@@ -74,7 +75,7 @@ internal fun ReadingDownloadCard(
                         onClick = onRetry,
                         colors = ButtonDefaults.buttonColors(containerColor = QuranTheme.mizanGold),
                     ) {
-                        Text("Retry")
+                        Text(tr("Retry"))
                     }
                 }
                 else -> Unit

@@ -3,6 +3,7 @@ package com.quranengine.features.translationverse
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.quranengine.core.localization.tr
 import com.quranengine.features.qurantranslation.ContentTranslationView
 import com.quranengine.ui.components.DataUnavailableView
 import com.quranengine.ui.components.LoadingView
@@ -25,7 +26,7 @@ fun TranslationVerseScreen(
             }
             state.error != null -> {
                 DataUnavailableView(
-                    title = "Error Loading Translation",
+                    title = tr("Error Loading Translation"),
                     message = state.error.localizedMessage ?: "An unknown error occurred",
                 )
             }

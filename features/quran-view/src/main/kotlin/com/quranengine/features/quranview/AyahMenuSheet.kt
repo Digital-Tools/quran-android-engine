@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.domain.qurantextkit.englishName
 import com.quranengine.model.quranannotations.Note
 import com.quranengine.model.qurankit.AyahNumber
@@ -146,7 +147,7 @@ private fun AyahMenuList(
     // --- Play / Repeat ---
     ReaderMenuItem(
         icon = Icons.Outlined.PlayArrow,
-        label = "Play",
+        label = tr("Play"),
         subtitle = verseLabel,
         onClick = {
             actions.onPlayFromHere(ayahs)
@@ -155,7 +156,7 @@ private fun AyahMenuList(
     )
     ReaderMenuItem(
         icon = Icons.Outlined.Repeat,
-        label = "Repeat",
+        label = tr("Repeat"),
         subtitle = verseLabel,
         onClick = {
             actions.onRepeatVerse(ayahs)
@@ -171,7 +172,7 @@ private fun AyahMenuList(
     // --- Highlight (quick, last-used color) ---
     if (noteState == NoteState.NO_HIGHLIGHT) {
         ReaderMenuItem(
-            label = "Highlight",
+            label = tr("Highlight"),
             customIcon = {
                 Box(
                     modifier = Modifier
@@ -189,7 +190,7 @@ private fun AyahMenuList(
 
     // --- Highlight — select color ---
     ReaderMenuItem(
-        label = "Highlight",
+        label = tr("Highlight"),
         subtitle = "select color",
         customIcon = { TriColorCircle() },
         onClick = onShowColorPicker,
@@ -200,7 +201,7 @@ private fun AyahMenuList(
         NoteState.NO_HIGHLIGHT, NoteState.HIGHLIGHTED -> {
             ReaderMenuItem(
                 icon = Icons.Outlined.NoteAdd,
-                label = "Add Note",
+                label = tr("Add Note"),
                 onClick = {
                     actions.onAddNote(ayahs)
                     actions.onDismiss()
@@ -210,7 +211,7 @@ private fun AyahMenuList(
         NoteState.NOTED -> {
             ReaderMenuItem(
                 icon = Icons.Outlined.Edit,
-                label = "Edit Note",
+                label = tr("Edit Note"),
                 onClick = {
                     actions.onAddNote(ayahs)
                     actions.onDismiss()
@@ -239,7 +240,7 @@ private fun AyahMenuList(
     // --- Translation / Copy / Share ---
     ReaderMenuItem(
         icon = Icons.Outlined.Language,
-        label = "Translation/Tafseer",
+        label = tr("Translation/Tafseer"),
         onClick = {
             actions.onTranslationTafseer(ayahs)
             actions.onDismiss()
@@ -247,7 +248,7 @@ private fun AyahMenuList(
     )
     ReaderMenuItem(
         icon = Icons.Outlined.ContentCopy,
-        label = "Copy",
+        label = tr("Copy"),
         onClick = {
             actions.onCopy(ayahs)
             actions.onDismiss()
@@ -255,7 +256,7 @@ private fun AyahMenuList(
     )
     ReaderMenuItem(
         icon = Icons.Outlined.Share,
-        label = "Share...",
+        label = tr("Share..."),
         onClick = {
             actions.onShare(ayahs)
             actions.onDismiss()

@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.ui.components.DownloadButton
 import com.quranengine.ui.components.DownloadState
 import com.quranengine.ui.components.NoorListItem
@@ -39,12 +40,12 @@ fun AudioDownloadsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Audio Manager") },
+                title = { Text(tr("Audio Manager")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = tr("Back"),
                         )
                     }
                 },
@@ -68,7 +69,7 @@ fun AudioDownloadsScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     NoorSection(
                         items = uiState.downloaded,
-                        title = "Downloaded",
+                        title = tr("Downloaded"),
                     ) { item ->
                         AudioDownloadRow(
                             item = item,
@@ -85,7 +86,7 @@ fun AudioDownloadsScreen(
                 item(key = "section-available") {
                     NoorSection(
                         items = uiState.available,
-                        title = "All Reciters",
+                        title = tr("All Reciters"),
                     ) { item ->
                         AudioDownloadRow(
                             item = item,
@@ -125,7 +126,7 @@ private fun AudioDownloadRow(
             IconButton(onClick = { onDelete(item) }) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete audio",
+                    contentDescription = tr("Delete audio"),
                     tint = QuranTheme.colors.secondaryText,
                 )
             }

@@ -1,5 +1,7 @@
 package com.quranengine.ui.audiobanner
 
+import com.quranengine.core.localization.tr
+
 data class AudioBannerState(
     val isVisible: Boolean = false,
     val isPlaying: Boolean = false,
@@ -9,7 +11,7 @@ data class AudioBannerState(
     val playbackRate: Float = 1f,
     val title: String = "",
     val subtitle: String = "",
-    val actionHint: String = "Tap for reciter & audio options",
+    val actionHint: String = tr("Tap for reciter & audio options"),
     val progress: Float = 0f,
     val canGoForward: Boolean = true,
     val canGoBackward: Boolean = true,

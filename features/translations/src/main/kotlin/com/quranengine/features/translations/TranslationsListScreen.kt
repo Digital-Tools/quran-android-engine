@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.model.qurantext.Translation
 import com.quranengine.ui.components.DownloadButton
 import com.quranengine.ui.components.DownloadState
@@ -46,12 +47,12 @@ fun TranslationsListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Manage Translations") },
+                title = { Text(tr("Manage Translations")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = tr("Back"),
                         )
                     }
                 },
@@ -78,7 +79,7 @@ fun TranslationsListScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         NoorSection(
                             items = uiState.selectedItems,
-                            title = "Selected",
+                            title = tr("Selected"),
                         ) { itemState ->
                             TranslationRow(
                                 itemState = itemState,
@@ -97,7 +98,7 @@ fun TranslationsListScreen(
                     item(key = "section-downloaded") {
                         NoorSection(
                             items = uiState.downloadedItems,
-                            title = "Downloaded",
+                            title = tr("Downloaded"),
                         ) { itemState ->
                             TranslationRow(
                                 itemState = itemState,
@@ -171,7 +172,7 @@ private fun TranslationRow(
                     {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "Selected",
+                            contentDescription = tr("Selected"),
                             tint = QuranTheme.mizanGold,
                         )
                     }
@@ -180,7 +181,7 @@ private fun TranslationRow(
                     {
                         Icon(
                             imageVector = Icons.Default.DragHandle,
-                            contentDescription = "Reorder",
+                            contentDescription = tr("Reorder"),
                             tint = QuranTheme.colors.secondaryText,
                         )
                     }
@@ -204,7 +205,7 @@ private fun TranslationRow(
             IconButton(onClick = onDeleteClick) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete",
+                    contentDescription = tr("Delete"),
                     tint = QuranTheme.colors.secondaryText,
                 )
             }

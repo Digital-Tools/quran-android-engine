@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.domain.qurantextkit.englishName
 import com.quranengine.model.quranannotations.Note
 import com.quranengine.model.qurankit.AyahNumber
@@ -73,7 +74,7 @@ fun NotesScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Notes",
+                        text = tr("Notes"),
                         color = QuranTheme.colors.text,
                     )
                 },
@@ -81,7 +82,7 @@ fun NotesScreen(
                     if (onBack != null) IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = tr("Back"),
                             tint = QuranTheme.colors.text,
                         )
                     }
@@ -91,7 +92,7 @@ fun NotesScreen(
                         IconButton(onClick = { viewModel.deleteAllNotes() }) {
                             Icon(
                                 imageVector = Icons.Default.DeleteSweep,
-                                contentDescription = "Delete all notes",
+                                contentDescription = tr("Delete all notes"),
                                 tint = QuranTheme.colors.secondaryText,
                             )
                         }
@@ -106,8 +107,8 @@ fun NotesScreen(
     ) { padding ->
         if (notes.isEmpty()) {
             DataUnavailableView(
-                title = "No Notes",
-                message = "Notes you add to ayahs will appear here.",
+                title = tr("No Notes"),
+                message = tr("Notes you add to ayahs will appear here."),
                 modifier = Modifier.padding(padding),
                 image = {
                     Icon(
@@ -127,7 +128,7 @@ fun NotesScreen(
             ) {
                 NoorSection(
                     items = notes,
-                    title = "Saved Notes",
+                    title = tr("Saved Notes"),
                 ) { note ->
                     SwipeToDeleteNoteItem(
                         note = note,
@@ -178,7 +179,7 @@ private fun SwipeToDeleteNoteItem(
                 if (dismissState.targetValue == SwipeToDismissBoxValue.EndToStart) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = tr("Delete"),
                         tint = MaterialTheme.colorScheme.onError,
                     )
                 }

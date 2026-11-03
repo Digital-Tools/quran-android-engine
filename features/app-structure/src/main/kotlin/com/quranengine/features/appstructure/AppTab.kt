@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.quranengine.core.localization.tr
 
 enum class AppTab(
     val route: String,
@@ -15,27 +16,27 @@ enum class AppTab(
 ) {
     HOME(
         route = AppRoute.Home.route,
-        title = "Home",
+        title = tr("Home"),
         icon = Icons.Default.Home,
     ),
     NOTES(
         route = AppRoute.Notes.route,
-        title = "Notes",
+        title = tr("Notes"),
         icon = Icons.Outlined.StickyNote2,
     ),
     BOOKMARKS(
         route = AppRoute.Bookmarks.route,
-        title = "Bookmarks",
+        title = tr("Bookmarks"),
         icon = Icons.Default.Bookmark,
     ),
     SEARCH(
         route = AppRoute.Search().route,
-        title = "Search",
+        title = tr("Search"),
         icon = Icons.Default.Search,
     ),
     SETTINGS(
         route = AppRoute.Settings.route,
-        title = "Settings",
+        title = tr("Settings"),
         icon = Icons.Default.Settings,
     ),
 }

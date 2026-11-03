@@ -3,6 +3,7 @@ plugins { id("quranengine.compose.library") }
 android { namespace = "com.quranengine.ui.audiobanner" }
 
 dependencies {
+    implementation(project(":core:localization"))
     implementation(project(":ui:theme"))
     implementation(project(":ui:components"))
     implementation(project(":model:quran-kit"))

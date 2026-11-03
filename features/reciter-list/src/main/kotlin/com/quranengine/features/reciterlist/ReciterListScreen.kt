@@ -19,6 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.model.quranaudio.Reciter
 import com.quranengine.ui.components.NoorListItem
 import com.quranengine.ui.components.NoorSection
@@ -55,10 +56,10 @@ fun StandaloneReciterListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Reciters") },
+                title = { Text(tr("Reciters")) },
                 actions = {
                     TextButton(onClick = onDone) {
-                        Text("Done", color = QuranTheme.mizanGold)
+                        Text(tr("Done"), color = QuranTheme.mizanGold)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -94,7 +95,7 @@ private fun ReciterListContent(
             item {
                 Spacer(modifier = Modifier.height(12.dp))
                 ReciterSection(
-                    title = "Recent",
+                    title = tr("Recent"),
                     reciters = state.recent,
                     selectedReciter = state.selectedReciter,
                     localizedName = localizedName,
@@ -107,7 +108,7 @@ private fun ReciterListContent(
             item {
                 Spacer(modifier = Modifier.height(12.dp))
                 ReciterSection(
-                    title = "Downloaded",
+                    title = tr("Downloaded"),
                     reciters = state.downloaded,
                     selectedReciter = state.selectedReciter,
                     localizedName = localizedName,
@@ -133,7 +134,7 @@ private fun ReciterListContent(
             item {
                 Spacer(modifier = Modifier.height(12.dp))
                 ReciterSection(
-                    title = "Arabic",
+                    title = tr("Arabic"),
                     reciters = state.arabic,
                     selectedReciter = state.selectedReciter,
                     localizedName = localizedName,
@@ -165,7 +166,7 @@ private fun ReciterSection(
                 {
                     Icon(
                         imageVector = Icons.Default.Check,
-                        contentDescription = "Selected",
+                        contentDescription = tr("Selected"),
                         tint = QuranTheme.mizanGold,
                     )
                 }

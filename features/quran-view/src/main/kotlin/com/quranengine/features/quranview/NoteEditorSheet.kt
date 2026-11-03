@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.model.qurankit.AyahNumber
 import com.quranengine.ui.theme.QuranTheme
 
@@ -56,7 +57,7 @@ fun NoteEditorSheet(
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = { Text("Note") },
+                label = { Text(tr("Note")) },
                 minLines = 4,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -68,10 +69,10 @@ fun NoteEditorSheet(
                     .padding(top = 12.dp),
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
                 TextButton(onClick = { onSave(note) }) {
-                    Text("Save")
+                    Text(tr("Save"))
                 }
             }
         }

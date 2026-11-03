@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.domain.readingservice.ReadingHighlightStyle
 import com.quranengine.model.quranaudio.AudioEnd
 import com.quranengine.model.qurantext.FontSize
@@ -46,7 +47,7 @@ fun SettingsScreen(
     ) {
         // Theme
         item {
-            NoorBasicSection(title = "Theme") {
+            NoorBasicSection(title = tr("Theme")) {
                 ThemeStyleSelector(
                     selectedStyle = state.themeStyle,
                     onStyleSelected = viewModel::setThemeStyle,
@@ -57,7 +58,7 @@ fun SettingsScreen(
 
         // Appearance
         item {
-            NoorBasicSection(title = "Appearance") {
+            NoorBasicSection(title = tr("Appearance")) {
                 AppearanceModeSelector(
                     selectedMode = state.appearanceMode,
                     onModeSelected = viewModel::setAppearanceMode,
@@ -68,14 +69,14 @@ fun SettingsScreen(
 
         // Font Size
         item {
-            NoorBasicSection(title = "Font Size") {
+            NoorBasicSection(title = tr("Font Size")) {
                 FontSizeRow(
-                    label = "Arabic",
+                    label = tr("Arabic"),
                     currentSize = state.arabicFontSize,
                     onSizeSelected = viewModel::setArabicFontSize,
                 )
                 FontSizeRow(
-                    label = "Translation",
+                    label = tr("Translation"),
                     currentSize = state.translationFontSize,
                     onSizeSelected = viewModel::setTranslationFontSize,
                 )
@@ -84,10 +85,10 @@ fun SettingsScreen(
 
         // Mushaf
         item {
-            NoorBasicSection(title = "Mushaf") {
+            NoorBasicSection(title = tr("Mushaf")) {
                 NoorListItem(
-                    title = "Mushaf",
-                    subtitle = "Choose which print you're reading",
+                    title = tr("Mushaf"),
+                    subtitle = tr("Choose which print you're reading"),
                     accessory = NoorAccessory.DisclosureIndicator,
                     onClick = onNavigateToMushafPicker,
                 )
@@ -96,15 +97,15 @@ fun SettingsScreen(
 
         // Audio
         item {
-            NoorBasicSection(title = "Audio") {
+            NoorBasicSection(title = tr("Audio")) {
                 NoorListItem(
-                    title = "Reciters",
+                    title = tr("Reciters"),
                     accessory = NoorAccessory.DisclosureIndicator,
                     onClick = onNavigateToReciters,
                 )
                 NoorListItem(
-                    title = "Audio Manager",
-                    subtitle = "Download a reciter's full Quran",
+                    title = tr("Audio Manager"),
+                    subtitle = tr("Download a reciter's full Quran"),
                     accessory = NoorAccessory.DisclosureIndicator,
                     onClick = onNavigateToAudioDownloads,
                 )
@@ -122,7 +123,7 @@ fun SettingsScreen(
                         }
                     },
                 )
-                NoorListItem(title = "Highlight while playing")
+                NoorListItem(title = tr("Highlight while playing"))
                 ChoicesView(
                     items = ReadingHighlightStyle.entries.toList(),
                     selectedItem = state.highlightStyle,
@@ -142,7 +143,7 @@ fun SettingsScreen(
         item {
             NoorSection(
                 items = listOf("Translations"),
-                title = "Translations",
+                title = tr("Translations"),
             ) { title ->
                 NoorListItem(
                     title = title,
@@ -156,7 +157,7 @@ fun SettingsScreen(
         item {
             NoorSection(
                 items = aboutItems,
-                title = "About",
+                title = tr("About"),
             ) { item ->
                 NoorListItem(
                     title = item.title,

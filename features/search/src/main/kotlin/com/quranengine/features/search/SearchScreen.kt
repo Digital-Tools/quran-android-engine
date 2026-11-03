@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.domain.qurantextkit.englishName
 import com.quranengine.model.qurankit.AyahNumber
 import com.quranengine.model.qurankit.Sura
@@ -141,14 +142,14 @@ private fun SearchBar(
             modifier = Modifier.fillMaxWidth(),
             placeholder = {
                 Text(
-                    text = "Search",
+                    text = tr("Search"),
                     color = QuranTheme.colors.secondaryText,
                 )
             },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,
-                    contentDescription = "Search",
+                    contentDescription = tr("Search"),
                     tint = QuranTheme.colors.secondaryText,
                 )
             },
@@ -157,7 +158,7 @@ private fun SearchBar(
                     IconButton(onClick = onClear) {
                         Icon(
                             imageVector = Icons.Default.Clear,
-                            contentDescription = "Clear",
+                            contentDescription = tr("Clear"),
                             tint = QuranTheme.colors.secondaryText,
                         )
                     }
@@ -198,7 +199,7 @@ private fun SearchHistoryChips(
         item {
             AssistChip(
                 onClick = onClearRecents,
-                label = { Text("Clear") },
+                label = { Text(tr("Clear")) },
             )
         }
     }
@@ -256,7 +257,7 @@ private fun EntryContent(
             Spacer(modifier = Modifier.height(12.dp))
             NoorSection(
                 items = populars,
-                title = "Popular Searches",
+                title = tr("Popular Searches"),
             ) { term ->
                 NoorListItem(
                     title = term,

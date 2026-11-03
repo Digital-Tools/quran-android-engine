@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.domain.readingservice.ReadingResourcesService
 import com.quranengine.domain.readingservice.displaySubtitle
 import com.quranengine.domain.readingservice.displayTitle
@@ -46,12 +47,12 @@ fun MushafPickerScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Mushaf") },
+                title = { Text(tr("Mushaf")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = tr("Back"),
                         )
                     }
                 },
@@ -74,7 +75,7 @@ fun MushafPickerScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 NoorSection(
                     items = uiState.items,
-                    title = "Mushafs",
+                    title = tr("Mushafs"),
                 ) { item ->
                     MushafRow(item = item, onSelect = onSelect)
                 }
@@ -106,7 +107,7 @@ private fun MushafRow(
             MushafTrailingState(item = item, onSelect = onSelect)
         } else {
             Text(
-                text = "Coming soon",
+                text = tr("Coming soon"),
                 style = MaterialTheme.typography.labelMedium,
                 color = QuranTheme.mizanGold,
                 modifier = Modifier.padding(end = 16.dp),
@@ -138,7 +139,7 @@ private fun MushafTrailingState(
             IconButton(onClick = { onSelect(item.reading) }, modifier = Modifier.padding(end = 4.dp)) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = "Retry download",
+                    contentDescription = tr("Retry download"),
                     tint = QuranTheme.colors.secondaryText,
                 )
             }
@@ -147,7 +148,7 @@ private fun MushafTrailingState(
             if (item.isActive) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Selected",
+                    contentDescription = tr("Selected"),
                     tint = QuranTheme.mizanGold,
                     modifier = Modifier.padding(end = 16.dp),
                 )

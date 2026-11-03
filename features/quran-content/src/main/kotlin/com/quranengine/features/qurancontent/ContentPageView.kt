@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.quranengine.core.localization.tr
 import com.quranengine.ui.components.DataUnavailableView
 import com.quranengine.ui.components.LoadingView
 
@@ -23,7 +24,7 @@ fun <T> ContentPageView(
             }
             is ContentState.Error -> {
                 DataUnavailableView(
-                    title = "Error Loading Content",
+                    title = tr("Error Loading Content"),
                     message = state.error.localizedMessage ?: "An unknown error occurred",
                 )
             }

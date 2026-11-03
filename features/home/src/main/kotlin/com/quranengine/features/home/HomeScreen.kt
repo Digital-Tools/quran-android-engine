@@ -14,6 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import com.quranengine.core.localization.tr
+import com.quranengine.core.localization.trf
 import com.quranengine.model.quranannotations.LastPage
 import com.quranengine.model.qurankit.Page
 import com.quranengine.model.qurankit.Sura
@@ -49,12 +51,12 @@ fun HomeScreen(
             Tab(
                 selected = viewType == HomeViewType.SURAS,
                 onClick = { onViewTypeChange(HomeViewType.SURAS) },
-                text = { Text("Suras") },
+                text = { Text(tr("Suras")) },
             )
             Tab(
                 selected = viewType == HomeViewType.JUZS,
                 onClick = { onViewTypeChange(HomeViewType.JUZS) },
-                text = { Text("Juz") },
+                text = { Text(tr("Juz")) },
             )
         }
 
@@ -74,13 +76,13 @@ fun HomeScreen(
                 item(key = "recent-pages") {
                     NoorSection(
                         items = lastPages,
-                        title = "Recent Pages",
+                        title = tr("Recent Pages"),
                     ) { lastPage ->
                         val sura = lastPage.page.startSura
                         NoorListItem(
                             title = "${sura.englishName()}  ${sura.plainArabicName()}",
-                            subtitle = "Juz ${lastPage.page.startJuz.juzNumber} · ${relativeTime(lastPage.modifiedOn)}",
-                            accessory = NoorAccessory.TextAccessory("Page ${lastPage.page.pageNumber}"),
+                            subtitle = trf("Juz %s · %s", lastPage.page.startJuz.juzNumber, relativeTime(lastPage.modifiedOn)),
+                            accessory = NoorAccessory.TextAccessory(trf("Page %s", lastPage.page.pageNumber)),
                             image = {
                                 Icon(
                                     imageVector = Icons.Default.History,
@@ -106,13 +108,13 @@ fun HomeScreen(
                         item(key = "juz-sura-${juz.juzNumber}") {
                             NoorSection(
                                 items = surasInJuz,
-                                title = "Juz ${juz.juzNumber}",
+                                title = trf("Juz %s", juz.juzNumber),
                             ) { sura ->
                                 NoorListItem(
                                     title = "${sura.suraNumber}. ${sura.englishName()}",
-                                    subtitle = if (sura.isMakki) "Makki" else "Madani",
+                                    subtitle = if (sura.isMakki) tr("Makki") else tr("Madani"),
                                     accessory = NoorAccessory.TextAccessory(
-                                        "Page ${sura.page.pageNumber}"
+                                        trf("Page %s", sura.page.pageNumber)
                                     ),
                                     onClick = { onSelectSura(sura) },
                                 )
@@ -146,6 +148,6 @@ fun HomeScreen(
 /** "Just now", "5 minutes ago", "Yesterday", or the date for older pages, like iOS `timeAgo()`. */
 private fun relativeTime(instant: Instant): String {
     val now = System.currentTimeMillis()
-    if (now - instant.toEpochMilli() < DateUtils.MINUTE_IN_MILLIS) return "Just now"
+    if (now - instant.toEpochMilli() < DateUtils.MINUTE_IN_MILLIS) return tr("Just now")
     return DateUtils.getRelativeTimeSpanString(instant.toEpochMilli(), now, DateUtils.MINUTE_IN_MILLIS).toString()
 }

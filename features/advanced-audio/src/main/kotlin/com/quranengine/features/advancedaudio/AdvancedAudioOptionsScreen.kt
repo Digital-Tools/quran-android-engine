@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.quranengine.core.audioplayer.RepetitionDelay
 import com.quranengine.core.audioplayer.Runs
 import com.quranengine.core.audioplayer.VerseDelay
+import com.quranengine.core.localization.tr
 import com.quranengine.domain.qurantextkit.englishName
 import com.quranengine.ui.components.ChoicesView
 import com.quranengine.ui.components.NoorAccessory
@@ -109,7 +110,7 @@ fun AdvancedAudioOptionsScreen(
                 title = {},
                 navigationIcon = {
                     TextButton(onClick = viewModel::dismiss) {
-                        Text("Cancel", color = QuranTheme.mizanGold)
+                        Text(tr("Cancel"), color = QuranTheme.mizanGold)
                     }
                 },
                 actions = {
@@ -119,7 +120,7 @@ fun AdvancedAudioOptionsScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.PlayArrow,
-                            contentDescription = "Play",
+                            contentDescription = tr("Play"),
                             tint = QuranTheme.mizanGold,
                         )
                     }
@@ -149,10 +150,10 @@ fun AdvancedAudioOptionsScreen(
             // One card, as on iOS: From and To open a surah + ayah wheel in
             // place, on the current selection; then End at.
             item {
-                NoorBasicSection(title = "Playback ayah range") {
+                NoorBasicSection(title = tr("Playback ayah range")) {
                     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
                     BoundaryRow(
-                        title = "From",
+                        title = tr("From"),
                         verse = fromVerse,
                         isExpanded = expanded == "from",
                         onClick = { expanded = if (expanded == "from") null else "from" },
@@ -186,7 +187,7 @@ fun AdvancedAudioOptionsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "End at",
+                            text = tr("End at"),
                             style = MaterialTheme.typography.bodySmall,
                             color = QuranTheme.colors.secondaryText,
                             modifier = Modifier.padding(end = 10.dp),
@@ -196,7 +197,7 @@ fun AdvancedAudioOptionsScreen(
                             selectedItem = endAt,
                             onItemSelected = viewModel::setEndAt,
                             modifier = Modifier.weight(1f),
-                            label = EndAtChoice::label,
+                            label = { tr(it.label) },
                         )
                     }
                 }
@@ -204,7 +205,7 @@ fun AdvancedAudioOptionsScreen(
 
             // Playback speed: the same choices as the audio bar's speed chip.
             item {
-                NoorBasicSection(title = "Playback Speed") {
+                NoorBasicSection(title = tr("Playback Speed")) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -225,10 +226,10 @@ fun AdvancedAudioOptionsScreen(
 
             // Play each verse: repeat count + pause after each verse
             item {
-                NoorBasicSection(title = "Play each verse") {
+                NoorBasicSection(title = tr("Play each verse")) {
                     RepeatCountRow(runs = verseRuns, onRunsChanged = viewModel::setVerseRuns)
                     PauseChoices(
-                        title = "Pause After Each Verse",
+                        title = tr("Pause After Each Verse"),
                         description = "Choose how long to pause after each verse. 1× waits " +
                             "about as long as the verse took to play, giving you time to " +
                             "repeat or memorize before continuing.",
@@ -242,10 +243,10 @@ fun AdvancedAudioOptionsScreen(
 
             // Play set of verses: repeat count + pause between repetitions
             item {
-                NoorBasicSection(title = "Play set of verses") {
+                NoorBasicSection(title = tr("Play set of verses")) {
                     RepeatCountRow(runs = listRuns, onRunsChanged = viewModel::setListRuns)
                     PauseChoices(
-                        title = "Pause Between Repetitions (seconds)",
+                        title = tr("Pause Between Repetitions (seconds)"),
                         description = "Sets how long to pause before the next repetition starts.",
                         items = RepetitionDelay.entries,
                         selected = repetitionDelay,
@@ -429,7 +430,7 @@ private fun RepeatCountRow(runs: Runs, onRunsChanged: (Runs) -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Repeat Count",
+                text = tr("Repeat Count"),
                 style = MaterialTheme.typography.bodyLarge,
                 color = QuranTheme.colors.text,
                 modifier = Modifier.weight(1f),

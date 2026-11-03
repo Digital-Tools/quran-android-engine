@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quranengine.core.localization.tr
 import com.quranengine.ui.theme.*
 
 @Composable
@@ -122,7 +123,7 @@ fun ThemeStyleSelector(
                     if (isSelected) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "Selected",
+                            contentDescription = tr("Selected"),
                             tint = colors.text,
                             modifier = Modifier.size(16.dp),
                         )

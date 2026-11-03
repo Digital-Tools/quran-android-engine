@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.quranengine.core.localization.Localizer
 import com.quranengine.core.localization.NumberFormatters
 import com.quranengine.core.localization.format
+import com.quranengine.core.localization.tr
 import com.quranengine.data.sqlite.ReadOnlyDatabase
 import com.quranengine.data.wordframe.SqliteWordFramePersistence
 import com.quranengine.domain.annotationservice.LastPageService
@@ -198,7 +199,7 @@ class QuranViewViewModel @Inject constructor(
                     "Highlighted ${ayahs.size} verses."
                 }
             } catch (error: Exception) {
-                _userMessage.value = error.localizedMessage ?: "Unable to highlight."
+                _userMessage.value = error.localizedMessage ?: tr("Unable to highlight.")
             }
         }
     }
@@ -214,7 +215,7 @@ class QuranViewViewModel @Inject constructor(
                     "Removed highlights for ${ayahs.size} verses."
                 }
             } catch (error: Exception) {
-                _userMessage.value = error.localizedMessage ?: "Unable to remove highlight."
+                _userMessage.value = error.localizedMessage ?: tr("Unable to remove highlight.")
             }
         }
     }
@@ -237,7 +238,7 @@ class QuranViewViewModel @Inject constructor(
             try {
                 ayahShareUseCase.share(ayah)
             } catch (error: Exception) {
-                _userMessage.value = error.localizedMessage ?: "Unable to share ayah."
+                _userMessage.value = error.localizedMessage ?: tr("Unable to share ayah.")
             }
         }
     }
@@ -248,7 +249,7 @@ class QuranViewViewModel @Inject constructor(
                 copyText(ayahShareUseCase.clipboardText(ayah))
                 _userMessage.value = "Copied ayah ${ayah.sura.suraNumber}:${ayah.ayah}."
             } catch (error: Exception) {
-                _userMessage.value = error.localizedMessage ?: "Unable to copy ayah."
+                _userMessage.value = error.localizedMessage ?: tr("Unable to copy ayah.")
             }
         }
     }
@@ -256,7 +257,7 @@ class QuranViewViewModel @Inject constructor(
     fun saveNote(ayah: AyahNumber, note: String) {
         val trimmedNote = note.trim()
         if (trimmedNote.isEmpty()) {
-            _userMessage.value = "Enter a note before saving."
+            _userMessage.value = tr("Enter a note before saving.")
             return
         }
 
@@ -265,7 +266,7 @@ class QuranViewViewModel @Inject constructor(
                 noteService.setNote(note = trimmedNote, verses = setOf(ayah))
                 _userMessage.value = "Saved note for ${ayah.sura.suraNumber}:${ayah.ayah}."
             } catch (error: Exception) {
-                _userMessage.value = error.localizedMessage ?: "Unable to save note."
+                _userMessage.value = error.localizedMessage ?: tr("Unable to save note.")
             }
         }
     }
@@ -463,7 +464,7 @@ class QuranViewViewModel @Inject constructor(
                     _userMessage.value = "Saved bookmark for page $pageNumber."
                 }
             } catch (error: Exception) {
-                _userMessage.value = error.localizedMessage ?: "Unable to update bookmark."
+                _userMessage.value = error.localizedMessage ?: tr("Unable to update bookmark.")
             }
         }
     }
@@ -565,8 +566,8 @@ class QuranViewViewModel @Inject constructor(
     private suspend fun loadTranslationPageContent(page: Page): TranslationPageContent {
         if (!quranContentBootstrap.ready.value) {
             return TranslationPageContent(
-                placeholderTitle = "Preparing translations",
-                placeholderMessage = "Bundled translation files are still being installed.",
+                placeholderTitle = tr("Preparing translations"),
+                placeholderMessage = tr("Bundled translation files are still being installed."),
             )
         }
 
