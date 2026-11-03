@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.quranengine.core.localization.tr
+import com.quranengine.core.localization.trf
 import com.quranengine.domain.qurantextkit.englishName
 import com.quranengine.domain.qurantextkit.plainArabicName
 import com.quranengine.model.quranannotations.PageBookmark
@@ -191,8 +192,8 @@ private fun SwipeToDeleteBookmarkItem(
         val sura = bookmark.page.startSura
         NoorListItem(
             title = "${sura.englishName()}  ${sura.plainArabicName()}",
-            subtitle = "Juz ${bookmark.page.startJuz.juzNumber} · ${relativeTime(bookmark.creationDate)}",
-            accessory = NoorAccessory.TextAccessory("Page ${bookmark.page.pageNumber}"),
+            subtitle = trf("Juz %s · %s", bookmark.page.startJuz.juzNumber, relativeTime(bookmark.creationDate)),
+            accessory = NoorAccessory.TextAccessory(trf("Page %s", bookmark.page.pageNumber)),
             image = {
                 Icon(
                     imageVector = Icons.Default.Bookmark,
@@ -208,6 +209,6 @@ private fun SwipeToDeleteBookmarkItem(
 /** "Just now", "5 minutes ago", "Yesterday", or the date for older bookmarks, like iOS `timeAgo()`. */
 private fun relativeTime(instant: Instant): String {
     val now = System.currentTimeMillis()
-    if (now - instant.toEpochMilli() < DateUtils.MINUTE_IN_MILLIS) return "Just now"
+    if (now - instant.toEpochMilli() < DateUtils.MINUTE_IN_MILLIS) return tr("Just now")
     return DateUtils.getRelativeTimeSpanString(instant.toEpochMilli(), now, DateUtils.MINUTE_IN_MILLIS).toString()
 }

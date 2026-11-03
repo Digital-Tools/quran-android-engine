@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quranengine.core.localization.tr
+import com.quranengine.core.localization.trf
 import com.quranengine.domain.readingservice.ReadingResourcesService.ResourceStatus
 import com.quranengine.ui.theme.QuranTheme
 
@@ -49,7 +50,7 @@ internal fun ReadingDownloadCard(
                 is ResourceStatus.Downloading -> {
                     val percent = (status.progress.coerceIn(0.0, 1.0) * 100).toInt()
                     Text(
-                        text = "Downloading the Quran pages… $percent%",
+                        text = trf("Downloading the Quran pages… %s%%", percent),
                         style = MaterialTheme.typography.titleSmall,
                         textAlign = TextAlign.Center,
                     )
@@ -67,7 +68,7 @@ internal fun ReadingDownloadCard(
                 }
                 is ResourceStatus.Error -> {
                     Text(
-                        text = "The Quran pages could not be downloaded. Check your internet connection and try again.",
+                        text = tr("The Quran pages could not be downloaded. Check your internet connection and try again."),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                     )

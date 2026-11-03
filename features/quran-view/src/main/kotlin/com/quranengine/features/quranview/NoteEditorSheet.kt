@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.quranengine.core.localization.tr
+import com.quranengine.core.localization.trf
 import com.quranengine.model.qurankit.AyahNumber
 import com.quranengine.ui.theme.QuranTheme
 
@@ -50,7 +51,7 @@ fun NoteEditorSheet(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
             Text(
-                text = "Add note for ${ayah.sura.suraNumber}:${ayah.ayah}",
+                text = trf("Add note for %s:%s", ayah.sura.suraNumber, ayah.ayah),
                 style = MaterialTheme.typography.titleMedium,
                 color = QuranTheme.colors.text,
             )

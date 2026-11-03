@@ -51,6 +51,7 @@ import com.quranengine.core.audioplayer.RepetitionDelay
 import com.quranengine.core.audioplayer.Runs
 import com.quranengine.core.audioplayer.VerseDelay
 import com.quranengine.core.localization.tr
+import com.quranengine.core.localization.trf
 import com.quranengine.domain.qurantextkit.englishName
 import com.quranengine.ui.components.ChoicesView
 import com.quranengine.ui.components.NoorAccessory
@@ -167,7 +168,7 @@ fun AdvancedAudioOptionsScreen(
                     }
                     NoorDivider()
                     BoundaryRow(
-                        title = "To",
+                        title = tr("To"),
                         verse = toVerse,
                         isExpanded = expanded == "to",
                         onClick = { expanded = if (expanded == "to") null else "to" },
@@ -362,7 +363,7 @@ private fun AyahWheelPicker(
                 modifier = Modifier.width(132.dp),
             ) { ayah, emphasis ->
                 Text(
-                    text = "Ayah $ayah",
+                    text = trf("Ayah %s", ayah),
                     style = if (emphasis == 0) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
                     color = QuranTheme.colors.text.copy(alpha = wheelAlpha(emphasis)),
                     maxLines = 1,
@@ -436,7 +437,7 @@ private fun RepeatCountRow(runs: Runs, onRunsChanged: (Runs) -> Unit) {
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = if (runs == Runs.INDEFINITE) "Loop ∞" else runsLabel(runs),
+                text = if (runs == Runs.INDEFINITE) tr("Loop ∞") else runsLabel(runs),
                 style = MaterialTheme.typography.bodyLarge,
                 color = accent,
             )
@@ -460,7 +461,7 @@ private fun RepeatCountRow(runs: Runs, onRunsChanged: (Runs) -> Unit) {
 private fun RunsWheel(selected: Runs, onSelected: (Runs) -> Unit) {
     WheelPicker(items = wheelRuns, selected = selected, onSelected = onSelected) { option, emphasis ->
         Text(
-            text = if (option == Runs.INDEFINITE) "Loop ∞" else runsLabel(option),
+            text = if (option == Runs.INDEFINITE) tr("Loop ∞") else runsLabel(option),
             style = if (emphasis == 0) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
             color = QuranTheme.colors.text.copy(alpha = wheelAlpha(emphasis)),
         )

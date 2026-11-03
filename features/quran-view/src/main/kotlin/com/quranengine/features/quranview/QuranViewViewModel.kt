@@ -10,6 +10,7 @@ import com.quranengine.core.localization.Localizer
 import com.quranengine.core.localization.NumberFormatters
 import com.quranengine.core.localization.format
 import com.quranengine.core.localization.tr
+import com.quranengine.core.localization.trf
 import com.quranengine.data.sqlite.ReadOnlyDatabase
 import com.quranengine.data.wordframe.SqliteWordFramePersistence
 import com.quranengine.domain.annotationservice.LastPageService
@@ -737,7 +738,7 @@ private fun Page.localizedSuraTitle(localizer: Localizer): String {
 private fun Page.localizedPageTitle(localizer: Localizer): String {
     val localized = localizedName(localizer)
     return if (localized == "quran_page ${pageNumber}") {
-        "Page $pageNumber"
+        trf("Page %s", pageNumber)
     } else {
         localized
     }
@@ -746,7 +747,7 @@ private fun Page.localizedPageTitle(localizer: Localizer): String {
 private fun Page.localizedQuarterTitle(localizer: Localizer): String {
     val localized = localizedQuarterName(localizer)
     return if (localized.contains("juz2_description") || localized.contains("quran_")) {
-        "Juz ${startJuz.juzNumber}"
+        trf("Juz %s", startJuz.juzNumber)
     } else {
         localized
     }
@@ -754,7 +755,7 @@ private fun Page.localizedQuarterTitle(localizer: Localizer): String {
 
 private fun List<Page>.localizedPageSubtitle(localizer: Localizer): String {
     if (size <= 1) return first().localizedPageTitle(localizer)
-    return "Pages ${first().pageNumber}-${last().pageNumber}"
+    return trf("Pages %s-%s", first().pageNumber, last().pageNumber)
 }
 
 private fun Reading.pageOrNull(pageNumber: Int): Page? =

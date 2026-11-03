@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import com.quranengine.core.localization.tr
+import com.quranengine.core.localization.trf
 import com.quranengine.model.qurantext.QuranMode
 import com.quranengine.ui.theme.QuranTheme
 
@@ -35,15 +36,15 @@ fun PageMenuSheet(
         onDismiss = onDismiss,
         modifier = modifier,
     ) {
-        ReaderMenuTitle("Page $pageNumber")
+        ReaderMenuTitle(trf("Page %s", pageNumber))
 
         HorizontalDivider(color = QuranTheme.colors.text.copy(alpha = 0.08f))
 
         ReaderMenuItem(
             icon = Icons.Outlined.Language,
             label = when (quranMode) {
-                QuranMode.ARABIC -> "Show Translations"
-                QuranMode.TRANSLATION -> "Show Arabic"
+                QuranMode.ARABIC -> tr("Show Translations")
+                QuranMode.TRANSLATION -> tr("Show Arabic")
             },
             onClick = {
                 onToggleTranslations()
@@ -67,7 +68,7 @@ fun PageMenuSheet(
         ReaderMenuItem(
             icon = if (isBookmarked) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
             iconTint = if (isBookmarked) QuranTheme.bookmark else QuranTheme.colors.text,
-            label = if (isBookmarked) "Remove Bookmark" else "Bookmark Page",
+            label = if (isBookmarked) tr("Remove Bookmark") else tr("Bookmark Page"),
             onClick = {
                 onToggleBookmark()
                 onDismiss()
@@ -76,7 +77,7 @@ fun PageMenuSheet(
         ReaderMenuItem(
             icon = Icons.Outlined.AccessTime,
             label = tr("Prayer Times"),
-            subtitle = "view schedule",
+            subtitle = tr("view schedule"),
             onClick = {
                 onOpenPrayerTimes()
                 onDismiss()

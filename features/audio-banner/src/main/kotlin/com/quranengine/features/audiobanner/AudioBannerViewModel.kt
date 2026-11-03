@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quranengine.core.audioplayer.Runs
 import com.quranengine.core.localization.Localizer
+import com.quranengine.core.localization.trf
 import com.quranengine.domain.quranaudiokit.AudioPreferences
 import com.quranengine.domain.quranaudiokit.PreferencesLastAyahFinder
 import com.quranengine.domain.quranaudiokit.QuranAudioDownloader
@@ -215,7 +216,7 @@ class AudioBannerViewModel @Inject constructor(
         _currentAyahProgress.value = AyahPlaybackProgress(ayah, progress)
         _audioBannerState.update { state ->
             state.copy(
-                title = "Ayah ${ayah.ayah}",
+                title = trf("Ayah %s", ayah.ayah),
                 subtitle = currentReciterName.orEmpty(),
             )
         }

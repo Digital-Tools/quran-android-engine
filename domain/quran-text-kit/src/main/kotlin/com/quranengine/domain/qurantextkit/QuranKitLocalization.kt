@@ -5,6 +5,8 @@ import com.quranengine.core.localization.Localizer
 import com.quranengine.core.localization.NumberFormatters
 import com.quranengine.core.localization.Table
 import com.quranengine.core.localization.format
+import com.quranengine.core.localization.tr
+import com.quranengine.core.localization.trf
 import com.quranengine.model.qurankit.AyahNumber
 import com.quranengine.model.qurankit.Hizb
 import com.quranengine.model.qurankit.Juz
@@ -40,7 +42,7 @@ fun Juz.localizedName(localizer: Localizer): String {
         arguments = arrayOf(NumberFormatters.shared.format(juzNumber)),
     )
     return if (localized == "juz2_description") {
-        "Juz ${NumberFormatters.shared.format(juzNumber)}"
+        trf("Juz %s", NumberFormatters.shared.format(juzNumber))
     } else {
         localized
     }
@@ -54,7 +56,7 @@ fun Page.localizedName(localizer: Localizer): String {
     val pageLabel = localizer.lAndroid("quran_page")
     val localizedNumber = NumberFormatters.shared.format(pageNumber)
     return if (pageLabel == "quran_page") {
-        "Page $localizedNumber"
+        trf("Page %s", localizedNumber)
     } else {
         "$pageLabel $localizedNumber"
     }
@@ -81,7 +83,7 @@ fun Hizb.localizedName(localizer: Localizer): String {
     val hizbLabel = localizer.lAndroid("quran_hizb")
     val localizedNumber = NumberFormatters.shared.format(hizbNumber)
     return if (hizbLabel == "quran_hizb") {
-        "Hizb $localizedNumber"
+        trf("Hizb %s", localizedNumber)
     } else {
         "$hizbLabel $localizedNumber"
     }
