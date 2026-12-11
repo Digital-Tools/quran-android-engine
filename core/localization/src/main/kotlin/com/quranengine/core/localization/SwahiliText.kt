@@ -59,8 +59,8 @@ internal val swahiliText: Map<String, String> = mapOf(
     "Retry download" to "Jaribu kupakua tena",
     "Save" to "Hifadhi",
     "Selected" to "Imechaguliwa",
-    "Share..." to "Shiriki...",
-    "Share ayah" to "Shiriki aya",
+    "Share..." to "Sambaza...",
+    "Share ayah" to "Sambaza aya",
     "Reorder" to "Panga upya",
     "Error" to "Hitilafu",
 
@@ -87,7 +87,7 @@ internal val swahiliText: Map<String, String> = mapOf(
     "Unable to highlight." to "Imeshindwa kuweka rangi.",
     "Unable to remove highlight." to "Imeshindwa kuondoa rangi.",
     "Unable to save note." to "Imeshindwa kuhifadhi maelezo.",
-    "Unable to share ayah." to "Imeshindwa kushiriki aya.",
+    "Unable to share ayah." to "Imeshindwa kusambaza aya.",
     "Unable to update bookmark." to "Imeshindwa kubadilisha alama.",
     "Unable to play this verse." to "Imeshindwa kucheza aya hii.",
 
@@ -153,7 +153,7 @@ internal val swahiliText: Map<String, String> = mapOf(
     "Full line" to "Mstari mzima",
     "About" to "Kuhusu",
     "Contact Us" to "Wasiliana nasi",
-    "Share App" to "Shiriki programu",
+    "Share App" to "Sambaza programu",
     "Write a Review" to "Andika maoni",
     "Mushaf" to "Msahafu",
     "Mushafs" to "Misahafu",
