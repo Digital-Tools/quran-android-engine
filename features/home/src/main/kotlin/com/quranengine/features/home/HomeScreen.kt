@@ -3,6 +3,7 @@ package com.quranengine.features.home
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -14,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.quranengine.core.localization.tr
 import com.quranengine.core.localization.trf
 import com.quranengine.model.quranannotations.LastPage
@@ -21,6 +23,8 @@ import com.quranengine.model.qurankit.Page
 import com.quranengine.model.qurankit.Sura
 import com.quranengine.domain.qurantextkit.englishName
 import com.quranengine.domain.qurantextkit.plainArabicName
+import com.quranengine.ui.components.KhitmaCard
+import com.quranengine.ui.components.KhitmaProgress
 import com.quranengine.ui.components.NoorAccessory
 import com.quranengine.ui.components.NoorBasicSection
 import com.quranengine.ui.components.NoorListItem
@@ -41,6 +45,8 @@ fun HomeScreen(
     onSelectSura: (Sura) -> Unit,
     onSelectQuarter: (QuarterItem) -> Unit,
     modifier: Modifier = Modifier,
+    khitma: KhitmaProgress? = null,
+    onHideKhitma: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         TabRow(
@@ -65,12 +71,23 @@ fun HomeScreen(
         val listState = rememberLazyListState()
         val hasLastPages = lastPages.isNotEmpty()
         LaunchedEffect(hasLastPages) {
-            if (hasLastPages && listState.firstVisibleItemIndex == 1 && listState.firstVisibleItemScrollOffset == 0) {
+            if (hasLastPages && listState.firstVisibleItemIndex in 1..2 && listState.firstVisibleItemScrollOffset == 0) {
                 listState.scrollToItem(0)
             }
         }
 
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+            if (khitma != null) {
+                item(key = "khitma") {
+                    KhitmaCard(
+                        progress = khitma,
+                        onContinueReading = lastPages.maxByOrNull { it.modifiedOn }
+                            ?.let { last -> { onSelectPage(last.page) } },
+                        onHide = onHideKhitma,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+                    )
+                }
+            }
             // Last pages section
             if (lastPages.isNotEmpty()) {
                 item(key = "recent-pages") {

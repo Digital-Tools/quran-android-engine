@@ -15,9 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -37,6 +42,7 @@ import com.quranengine.features.bookmarks.BookmarksScreen
 import com.quranengine.features.bookmarks.BookmarksViewModel
 import com.quranengine.features.home.HomeScreen
 import com.quranengine.features.home.HomeViewModel
+import com.quranengine.features.home.HomeViewType
 import com.quranengine.features.notes.NotesScreen
 import com.quranengine.features.notes.NotesViewModel
 import com.quranengine.features.quranview.QuranViewRoute
@@ -51,6 +57,9 @@ import com.quranengine.features.settings.SettingsScreen
 import com.quranengine.features.settings.SettingsViewModel
 import com.quranengine.features.translations.TranslationsListScreen
 import com.quranengine.features.translations.TranslationsListViewModel
+import com.quranengine.ui.components.KhitmaProgress
+import com.quranengine.ui.components.KhitmaReading
+import com.quranengine.ui.components.KhitmaToast
 import com.quranengine.ui.theme.QuranTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
@@ -88,6 +97,20 @@ fun AppStructureScreen(
         }
     }
 
+    // Back on a tab after the mushaf (not on a screen opened from it, such as
+    // the audio options): show what was read.
+    var inMushafVisit by remember { mutableStateOf(false) }
+    var khitmaToast by remember { mutableStateOf<KhitmaProgress?>(null) }
+    LaunchedEffect(currentRoute) {
+        if (currentRoute?.startsWith("quran/") == true) {
+            inMushafVisit = true
+            khitmaToast = null
+        } else if (inMushafVisit && AppTab.entries.any { navBackStackEntry?.destination.matchesTabRoute(it.route) }) {
+            inMushafVisit = false
+            khitmaToast = KhitmaReading.leave()
+        }
+    }
+
     Scaffold(
         containerColor = QuranTheme.colors.background,
         contentWindowInsets = if (isImmersiveReader) {
@@ -97,6 +120,13 @@ fun AppStructureScreen(
         },
         bottomBar = {
             AppBottomBar(navController = navController)
+        },
+        snackbarHost = {
+            KhitmaToast(
+                progress = khitmaToast,
+                onDone = { khitmaToast = null },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            )
         },
     ) { padding ->
         NavHost(
@@ -114,12 +144,19 @@ fun AppStructureScreen(
                 val sortOrder by viewModel.sortOrder.collectAsState()
                 val lastPages by viewModel.lastPages.collectAsState()
 
+                val khitma by KhitmaReading.progress.collectAsState()
+                val khitmaHiddenDay by KhitmaReading.hiddenDay.collectAsState()
+                val context = LocalContext.current
+
                 HomeScreen(
+                    khitma = khitma?.takeIf { it.day != khitmaHiddenDay },
+                    onHideKhitma = { KhitmaReading.hideCardForToday(context) },
                     viewType = viewType,
                     sortOrder = sortOrder,
                     lastPages = lastPages,
                     suras = viewModel.suras,
-                    quarters = viewModel.quarters,
+                    // Only the Juz tab lists them.
+                    quarters = if (viewType == HomeViewType.JUZS) viewModel.quarters else emptyList(),
                     onViewTypeChange = viewModel::setViewType,
                     onToggleSortOrder = viewModel::toggleSortOrder,
                     onSelectPage = { page ->

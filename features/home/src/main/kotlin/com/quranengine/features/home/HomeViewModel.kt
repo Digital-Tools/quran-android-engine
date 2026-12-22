@@ -34,8 +34,9 @@ class HomeViewModel @Inject constructor(
 
     val suras: List<Sura> get() = quran.suras
 
-    val quarters: List<QuarterItem>
-        get() = quran.quarters.map { quarter ->
+    /** Built once: 240 localized names are too slow to rebuild on every recomposition. */
+    val quarters: List<QuarterItem> by lazy {
+        quran.quarters.map { quarter ->
             QuarterItem(
                 quarter = quarter,
                 juz = quarter.juz,
@@ -44,6 +45,7 @@ class HomeViewModel @Inject constructor(
                 pageDescription = quarter.page.localizedName(localizer),
             )
         }
+    }
 
     fun setViewType(type: HomeViewType) {
         _viewType.value = type

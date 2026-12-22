@@ -15,8 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.quranengine.core.audioplayer.Runs
 import com.quranengine.core.localization.tr
+import com.quranengine.domain.readingservice.ReadingResourcesService.ResourceStatus
 import com.quranengine.features.audiobanner.AudioBannerViewModel
 import com.quranengine.features.qurancontent.ContentPageView
 import com.quranengine.features.quranimage.ContentImageView
@@ -28,6 +32,8 @@ import com.quranengine.model.qurankit.AyahNumber
 import com.quranengine.model.qurankit.arrayTo
 import com.quranengine.model.qurantext.QuranMode
 import com.quranengine.ui.components.DataUnavailableView
+import com.quranengine.ui.components.KhitmaReading
+import kotlinx.coroutines.delay
 
 @Composable
 fun QuranViewRoute(
@@ -91,6 +97,18 @@ fun QuranViewRoute(
         val error = audioError ?: return@LaunchedEffect
         viewModel.showMessage(error.localizedMessage ?: tr("Unable to play this verse."))
         audioBannerViewModel.dismissError()
+    }
+
+    // Pages that stay on screen long enough count for the khitma. Not behind
+    // the mushaf download, a locked phone or another app.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val readablePages = if (readingDownload.let { it == null || it is ResourceStatus.Ready }) state.visiblePages else emptyList()
+    LaunchedEffect(readablePages, lifecycleOwner) {
+        if (readablePages.isEmpty()) return@LaunchedEffect
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            delay(KhitmaReading.MILLIS_PER_PAGE * readablePages.size)
+            KhitmaReading.pagesRead(readablePages)
+        }
     }
 
     // Compute note state for the current selection
