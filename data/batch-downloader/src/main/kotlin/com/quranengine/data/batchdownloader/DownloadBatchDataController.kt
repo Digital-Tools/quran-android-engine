@@ -92,7 +92,11 @@ internal class DownloadBatchDataController(
         val batches = persistence.retrieveAll()
         Timber.i("Loading ${batches.size} from persistence")
         for (batch in batches) {
-            createResponse(batch)
+            // The app was closed while these ran, and an OkHttp call never
+            // outlives the process. Without clearing the saved task ids they
+            // count as running and are never started again (the mushaf
+            // download stayed at 0% for good).
+            createResponse(batch).associateTasks(emptyMap())
         }
     }
 
