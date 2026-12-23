@@ -47,7 +47,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -63,13 +65,35 @@ private val Gold = Color(0xFFD4AF37)
 private val Muted = Color.White.copy(alpha = 0.72f)
 private val DoneGreen = Color(0xFF4CC38A)
 
+/** Centred over the bar's white mark, kept inside the bar's width. */
+@Composable
+private fun TodayMark(text: String, position: Float) {
+    Layout(
+        content = {
+            Text(text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        },
+        // The line under the bar says it already.
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
+    ) { measurables, constraints ->
+        val label = measurables.single().measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val width = constraints.maxWidth
+        layout(width, label.height) {
+            val left = (width * position - label.width / 2f).toInt()
+            label.place(left.coerceIn(0, (width - label.width).coerceAtLeast(0)), 0)
+        }
+    }
+}
+
 /**
- * Gold up to the fraction read, a white mark where today's reading ends, a
- * notch between khitmas.
+ * Gold up to the fraction read, a white mark with "Today" over it where
+ * today's reading ends, a notch between khitmas.
  */
 @Composable
-private fun KhitmaBar(progress: KhitmaProgress, height: Dp, modifier: Modifier = Modifier) {
-    Canvas(modifier.fillMaxWidth().height(height + 6.dp)) {
+private fun KhitmaBar(progress: KhitmaProgress, height: Dp) {
+    if (progress.todayEnds != null && progress.todayMark.isNotEmpty()) {
+        TodayMark(progress.todayMark, progress.todayEnds)
+    }
+    Canvas(Modifier.fillMaxWidth().height(height + 6.dp)) {
         val top = 3.dp.toPx()
         val barHeight = height.toPx()
         val track = Path().apply {

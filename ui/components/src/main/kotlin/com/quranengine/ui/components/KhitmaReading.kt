@@ -19,6 +19,8 @@ data class KhitmaProgress(
     val fraction: Float,
     /** Where today's reading ends on the bar; null once it is done. */
     val todayEnds: Float?,
+    /** "Today", over the mark at [todayEnds]. */
+    val todayMark: String,
     /** Times through the Qur'an: a notch between each on the bar. */
     val rounds: Int,
     val total: String,
@@ -39,6 +41,7 @@ data class KhitmaProgress(
                 percent = map["percent"] as? String ?: return null,
                 fraction = (map["fraction"] as? Number ?: return null).toFloat().coerceIn(0f, 1f),
                 todayEnds = (map["todayEnds"] as? Number)?.toFloat()?.coerceIn(0f, 1f),
+                todayMark = map["todayMark"] as? String ?: "",
                 rounds = ((map["rounds"] as? Number)?.toInt() ?: 1).coerceAtLeast(1),
                 total = map["total"] as? String ?: "",
                 today = map["today"] as? String ?: return null,
