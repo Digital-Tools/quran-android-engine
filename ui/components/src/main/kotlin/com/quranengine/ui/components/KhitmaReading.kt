@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * counts the pages and writes the texts; same fields as iOS `KhitmaProgress`.
  */
 data class KhitmaProgress(
-    /** Hiding the card lasts for this day ("2027-02-19"). */
+    /** Shrinking the card lasts for this day ("2027-02-19"). */
     val day: String,
     val title: String,
     val percent: String,
@@ -61,7 +61,8 @@ object KhitmaReading {
     const val MILLIS_PER_PAGE = 10_000L
 
     private const val PREFS = "mizan_khitma_reader"
-    private const val HIDDEN_DAY = "card_hidden_day"
+    // Named for the builds where the X hid the card.
+    private const val SMALL_DAY = "card_hidden_day"
     private const val RETRY_MILLIS = 1_000L
 
     private val _progress = MutableStateFlow<KhitmaProgress?>(null)
@@ -69,10 +70,10 @@ object KhitmaReading {
     /** null: no khitma to show or count. */
     val progress: StateFlow<KhitmaProgress?> = _progress.asStateFlow()
 
-    private val _hiddenDay = MutableStateFlow<String?>(null)
+    private val _smallDay = MutableStateFlow<String?>(null)
 
-    /** The day the home card was hidden for. */
-    val hiddenDay: StateFlow<String?> = _hiddenDay.asStateFlow()
+    /** The day the home card is one slim line for. */
+    val smallDay: StateFlow<String?> = _smallDay.asStateFlow()
 
     /**
      * Tells the host that a page was read during visit number `sitting`; it
@@ -95,14 +96,15 @@ object KhitmaReading {
 
     /** The host opens the reader. */
     fun open(context: Context, map: Map<*, *>?) {
-        _hiddenDay.value = prefs(context).getString(HIDDEN_DAY, null)
+        _smallDay.value = prefs(context).getString(SMALL_DAY, null)
         _progress.value = KhitmaProgress.from(map)
     }
 
-    fun hideCardForToday(context: Context) {
-        val day = _progress.value?.day ?: return
-        _hiddenDay.value = day
-        prefs(context).edit().putString(HIDDEN_DAY, day).apply()
+    /** Shrinks the home card until tomorrow, or opens it again. */
+    fun setCardSmall(context: Context, small: Boolean) {
+        val day = if (small) _progress.value?.day else null
+        _smallDay.value = day
+        prefs(context).edit().putString(SMALL_DAY, day).apply()
     }
 
     fun pagesRead(pages: List<Int>) {

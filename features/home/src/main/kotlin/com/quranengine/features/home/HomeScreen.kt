@@ -46,7 +46,8 @@ fun HomeScreen(
     onSelectQuarter: (QuarterItem) -> Unit,
     modifier: Modifier = Modifier,
     khitma: KhitmaProgress? = null,
-    onHideKhitma: () -> Unit = {},
+    isKhitmaSmall: Boolean = false,
+    onKhitmaSmallChange: (Boolean) -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         TabRow(
@@ -81,9 +82,10 @@ fun HomeScreen(
                 item(key = "khitma") {
                     KhitmaCard(
                         progress = khitma,
+                        isSmall = isKhitmaSmall,
                         onContinueReading = lastPages.maxByOrNull { it.modifiedOn }
                             ?.let { last -> { onSelectPage(last.page) } },
-                        onHide = onHideKhitma,
+                        onSmallChange = onKhitmaSmallChange,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
                     )
                 }

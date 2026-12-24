@@ -145,12 +145,13 @@ fun AppStructureScreen(
                 val lastPages by viewModel.lastPages.collectAsState()
 
                 val khitma by KhitmaReading.progress.collectAsState()
-                val khitmaHiddenDay by KhitmaReading.hiddenDay.collectAsState()
+                val khitmaSmallDay by KhitmaReading.smallDay.collectAsState()
                 val context = LocalContext.current
 
                 HomeScreen(
-                    khitma = khitma?.takeIf { it.day != khitmaHiddenDay },
-                    onHideKhitma = { KhitmaReading.hideCardForToday(context) },
+                    khitma = khitma,
+                    isKhitmaSmall = khitma?.day == khitmaSmallDay,
+                    onKhitmaSmallChange = { KhitmaReading.setCardSmall(context, it) },
                     viewType = viewType,
                     sortOrder = sortOrder,
                     lastPages = lastPages,

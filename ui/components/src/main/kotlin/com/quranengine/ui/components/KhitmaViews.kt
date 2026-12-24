@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,21 +57,55 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quranengine.ui.theme.QuranTheme
 import kotlinx.coroutines.delay
 
-// Same look as the khitma on Mizan's Ramadan screen: one solid dark card with
-// a gold border, in light and dark mode alike.
-private val CardColor = Color(0xFF29231A)
 private val Gold = Color(0xFFD4AF37)
-private val Muted = Color.White.copy(alpha = 0.72f)
-private val DoneGreen = Color(0xFF4CC38A)
 
-/** Centred over the bar's white mark, kept inside the bar's width. */
+private class KhitmaStyle(
+    val card: Color,
+    val text: Color,
+    val muted: Color,
+    val track: Color,
+    val goldText: Color,
+    val goldBar: Color,
+    val done: Color,
+)
+
+/** The bar over the mushaf stays dark in light and dark mode alike. */
+private val ToastStyle = KhitmaStyle(
+    card = Color(0xFF29231A),
+    text = Color.White,
+    muted = Color.White.copy(alpha = 0.72f),
+    track = Color.White.copy(alpha = 0.14f),
+    goldText = Gold,
+    goldBar = Gold,
+    done = Color(0xFF4CC38A),
+)
+
+/** The home card sits among the surah rows and takes their background. */
 @Composable
-private fun TodayMark(text: String, position: Float) {
+private fun homeStyle(): KhitmaStyle {
+    val colors = QuranTheme.colors
+    val dark = QuranTheme.isDark
+    return KhitmaStyle(
+        card = colors.secondaryBackground,
+        text = colors.text,
+        muted = colors.secondaryText,
+        track = colors.text.copy(alpha = 0.14f),
+        // Gold is too pale to read on a light background.
+        goldText = if (dark) Gold else Color(0xFF7A5C00),
+        goldBar = if (dark) Gold else Color(0xFFB48A14),
+        done = if (dark) Color(0xFF4CC38A) else Color(0xFF1B7A4B),
+    )
+}
+
+/** Centred over the bar's mark, kept inside the bar's width. */
+@Composable
+private fun TodayMark(text: String, position: Float, color: Color) {
     Layout(
         content = {
-            Text(text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            Text(text, color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
         },
         // The line under the bar says it already.
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
@@ -85,13 +120,13 @@ private fun TodayMark(text: String, position: Float) {
 }
 
 /**
- * Gold up to the fraction read, a white mark with "Today" over it where
+ * Gold up to the fraction read, a mark with "Today" over it where
  * today's reading ends, a notch between khitmas.
  */
 @Composable
-private fun KhitmaBar(progress: KhitmaProgress, height: Dp) {
-    if (progress.todayEnds != null && progress.todayMark.isNotEmpty()) {
-        TodayMark(progress.todayMark, progress.todayEnds)
+private fun KhitmaBar(progress: KhitmaProgress, style: KhitmaStyle, height: Dp, showsToday: Boolean = true) {
+    if (showsToday && progress.todayEnds != null && progress.todayMark.isNotEmpty()) {
+        TodayMark(progress.todayMark, progress.todayEnds, style.text)
     }
     Canvas(Modifier.fillMaxWidth().height(height + 6.dp)) {
         val top = 3.dp.toPx()
@@ -102,21 +137,21 @@ private fun KhitmaBar(progress: KhitmaProgress, height: Dp) {
             )
         }
         clipPath(track) {
-            drawRect(Color.White.copy(alpha = 0.14f))
-            drawRect(Gold, size = Size(size.width * progress.fraction, size.height))
+            drawRect(style.track)
+            drawRect(style.goldBar, size = Size(size.width * progress.fraction, size.height))
             for (round in 1 until progress.rounds) {
                 val notch = 2.dp.toPx()
                 drawRect(
-                    CardColor,
+                    style.card,
                     topLeft = Offset(size.width * round / progress.rounds - notch / 2, 0f),
                     size = Size(notch, size.height),
                 )
             }
         }
-        progress.todayEnds?.let { end ->
+        progress.todayEnds?.takeIf { showsToday }?.let { end ->
             val mark = 3.dp.toPx()
             drawRoundRect(
-                Color.White,
+                style.text,
                 topLeft = Offset((size.width * end - mark / 2).coerceIn(0f, size.width - mark), 0f),
                 size = Size(mark, size.height),
                 cornerRadius = CornerRadius(mark / 2),
@@ -126,23 +161,24 @@ private fun KhitmaBar(progress: KhitmaProgress, height: Dp) {
 }
 
 @Composable
-private fun TodayLine(progress: KhitmaProgress) {
+private fun TodayLine(progress: KhitmaProgress, style: KhitmaStyle) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (progress.todayDone) {
             Icon(
                 Icons.Rounded.CheckCircle,
                 contentDescription = null,
-                tint = DoneGreen,
+                tint = style.done,
                 modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(6.dp))
         }
-        Text(progress.today, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(progress.today, color = style.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
 @Composable
 private fun KhitmaSurface(
+    style: KhitmaStyle,
     radius: Dp,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
@@ -150,32 +186,38 @@ private fun KhitmaSurface(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(radius),
-        color = CardColor,
-        contentColor = Color.White,
+        color = style.card,
+        contentColor = style.text,
         border = BorderStroke(1.5.dp, Gold),
     ) {
         Column(modifier = Modifier.padding(16.dp), content = content)
     }
 }
 
-/** The khitma on the reader's home. */
+/** The khitma on the reader's home: the full card, or one slim line after its X. */
 @Composable
 fun KhitmaCard(
     progress: KhitmaProgress,
+    isSmall: Boolean,
     onContinueReading: (() -> Unit)?,
-    onHide: () -> Unit,
+    onSmallChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    KhitmaSurface(radius = 20.dp, modifier = modifier) {
+    val style = homeStyle()
+    if (isSmall) {
+        KhitmaLine(progress, style, onClick = { onSmallChange(false) }, modifier = modifier)
+        return
+    }
+    KhitmaSurface(style, radius = 20.dp, modifier = modifier) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(progress.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(progress.total, color = Muted, fontSize = 13.sp)
+                Text(progress.title, color = style.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(progress.total, color = style.muted, fontSize = 13.sp)
             }
             Spacer(Modifier.width(8.dp))
             Text(
                 progress.percent,
-                color = Gold,
+                color = style.goldText,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
@@ -183,20 +225,20 @@ fun KhitmaCard(
             )
             // Full 48dp touch target, drawn into the card's own padding.
             IconButton(
-                onClick = onHide,
+                onClick = { onSmallChange(true) },
                 modifier = Modifier.offset(x = 14.dp, y = (-10).dp).size(48.dp),
             ) {
                 Icon(
                     Icons.Rounded.Close,
                     contentDescription = progress.closeLabel,
-                    tint = Muted,
+                    tint = style.muted,
                     modifier = Modifier.size(20.dp),
                 )
             }
         }
-        KhitmaBar(progress, height = 10.dp)
+        KhitmaBar(progress, style, height = 10.dp)
         Spacer(Modifier.height(10.dp))
-        TodayLine(progress)
+        TodayLine(progress, style)
         if (!progress.done && onContinueReading != null) {
             Spacer(Modifier.height(12.dp))
             Button(
@@ -209,6 +251,48 @@ fun KhitmaCard(
                 Spacer(Modifier.width(8.dp))
                 Text(progress.continueLabel, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
+        }
+    }
+}
+
+@Composable
+private fun KhitmaLine(progress: KhitmaProgress, style: KhitmaStyle, onClick: () -> Unit, modifier: Modifier) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = style.card,
+        contentColor = style.text,
+        border = BorderStroke(1.5.dp, Gold),
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    progress.title,
+                    color = style.text,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    progress.percent,
+                    color = style.goldText,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = style.muted,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            KhitmaBar(progress, style, height = 5.dp, showsToday = false)
         }
     }
 }
@@ -236,6 +320,7 @@ fun KhitmaToast(progress: KhitmaProgress?, onDone: () -> Unit, modifier: Modifie
     ) {
         val current = shown ?: return@AnimatedVisibility
         KhitmaSurface(
+            ToastStyle,
             radius = 16.dp,
             modifier = Modifier
                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
@@ -244,17 +329,17 @@ fun KhitmaToast(progress: KhitmaProgress?, onDone: () -> Unit, modifier: Modifie
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     current.sitting.orEmpty(),
-                    color = Color.White,
+                    color = ToastStyle.text,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
-                Text(current.percent, color = Gold, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Text(current.percent, color = ToastStyle.goldText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
             }
             Spacer(Modifier.height(8.dp))
-            KhitmaBar(current, height = 8.dp)
+            KhitmaBar(current, ToastStyle, height = 8.dp)
             Spacer(Modifier.height(8.dp))
-            TodayLine(current)
+            TodayLine(current, ToastStyle)
         }
     }
 }
