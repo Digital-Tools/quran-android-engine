@@ -6,6 +6,12 @@ import com.quranengine.ui.theme.AppearanceMode
 
 object QuranHostContract {
     var onPrayerSheetRequested: (() -> Unit)? = null
+
+    /**
+     * Called with each page as it is read. The activity result only arrives when
+     * the reader is closed, so the page is lost if Android ends the app before that.
+     */
+    var onPageRead: ((Int) -> Unit)? = null
     private const val EXTRA_INITIAL_PAGE = "com.quranengine.embeddedhost.extra.INITIAL_PAGE"
     private const val EXTRA_FORCE_DARK_MODE = "com.quranengine.embeddedhost.extra.FORCE_DARK_MODE"
     private const val EXTRA_SHOW_CLOSE_BUTTON = "com.quranengine.embeddedhost.extra.SHOW_CLOSE_BUTTON"

@@ -71,7 +71,7 @@ data class TranslationPageContent(
 
 @HiltViewModel
 class QuranViewViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val localizer: Localizer,
     private val readingPreferences: ReadingPreferences,
     private val quranContentStatePreferences: QuranContentStatePreferences,
@@ -415,6 +415,9 @@ class QuranViewViewModel @Inject constructor(
             .sortedBy { it.pageNumber }
             .ifEmpty { listOf(currentReading.quran.pages.first()) }
 
+        // When Android ends the app in the background and brings this screen
+        // back, it opens here and not at the page it was first opened with.
+        savedStateHandle["page"] = pages.first().pageNumber
         _state.update { current ->
             current.copy(
                 currentPage = pages.first().pageNumber,

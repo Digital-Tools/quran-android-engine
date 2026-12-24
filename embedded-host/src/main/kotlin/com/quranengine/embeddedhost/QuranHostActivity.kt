@@ -49,9 +49,16 @@ class QuranHostActivity : ComponentActivity() {
         )
         observeLastPage()
 
-        val initialDeepLinkUri = QuranHostContract.initialPage(intent)?.let { page ->
-            "quranengine://page/$page"
-        } ?: intent?.dataString
+        // Only on a real open: a screen Android brings back (after ending the app
+        // in the background, or a rotation) restores its own page, and opening
+        // the first one again would lose the reader's place.
+        val initialDeepLinkUri = if (savedInstanceState != null) {
+            null
+        } else {
+            QuranHostContract.initialPage(intent)?.let { page ->
+                "quranengine://page/$page"
+            } ?: intent?.dataString
+        }
 
         setContent {
             QuranHostScreen(
@@ -71,9 +78,15 @@ class QuranHostActivity : ComponentActivity() {
     private fun observeLastPage() {
         setActivityResult(lastPage = null)
         lifecycleScope.launch {
+            // The first value is what an earlier visit left behind, not a page read now.
+            var isEarlierVisit = true
             lastPagePersistence.lastPages().collectLatest { pages ->
                 val lastPage = pages.maxByOrNull { it.modifiedOn }?.page
                 setActivityResult(lastPage)
+                if (!isEarlierVisit && lastPage != null) {
+                    QuranHostContract.onPageRead?.invoke(lastPage)
+                }
+                isEarlierVisit = false
             }
         }
     }
