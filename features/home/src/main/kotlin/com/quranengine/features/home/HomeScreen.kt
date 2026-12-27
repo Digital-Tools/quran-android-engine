@@ -80,11 +80,15 @@ fun HomeScreen(
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
             if (khitma != null) {
                 item(key = "khitma") {
+                    // The first page the khitma still needs, so a surah read out of
+                    // turn doesn't move the reader's place; else the last page read.
+                    val continueAt = khitma.nextPage?.let { next ->
+                        suras.firstOrNull()?.quran?.pages?.firstOrNull { it.pageNumber == next }
+                    } ?: lastPages.maxByOrNull { it.modifiedOn }?.page
                     KhitmaCard(
                         progress = khitma,
                         isSmall = isKhitmaSmall,
-                        onContinueReading = lastPages.maxByOrNull { it.modifiedOn }
-                            ?.let { last -> { onSelectPage(last.page) } },
+                        onContinueReading = continueAt?.let { page -> { onSelectPage(page) } },
                         onSmallChange = onKhitmaSmallChange,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
                     )

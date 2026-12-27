@@ -31,6 +31,11 @@ data class KhitmaProgress(
     val sitting: String?,
     val continueLabel: String,
     val closeLabel: String,
+    /**
+     * The first page the khitma still needs, where the card's button goes;
+     * null when the host can't tell (the button then opens the last page).
+     */
+    val nextPage: Int? = null,
 ) {
     companion object {
         fun from(map: Map<*, *>?): KhitmaProgress? {
@@ -50,6 +55,7 @@ data class KhitmaProgress(
                 sitting = map["sitting"] as? String,
                 continueLabel = map["continueLabel"] as? String ?: "",
                 closeLabel = map["closeLabel"] as? String ?: "",
+                nextPage = (map["nextPage"] as? Number)?.toInt(),
             )
         }
     }
