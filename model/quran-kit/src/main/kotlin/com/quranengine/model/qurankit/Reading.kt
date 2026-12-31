@@ -18,9 +18,10 @@ enum class Reading(val value: Int) {
 
     /**
      * The King Fahd Complex's own pages, shown exactly as printed: the frame,
-     * juz, sura names and page number are part of the picture, the colours
-     * stay in dark mode, and there are no ayah positions yet. Mirrors
-     * quran-ios `Reading.usesPrintedPages`.
+     * juz, sura names and page number are part of the picture and the colours
+     * stay in dark mode. The ayah positions are Mizan's own (mizan-app
+     * `scripts/cdn/mushaf_1441`): one box per ayah and line, not per word.
+     * Mirrors quran-ios `Reading.usesPrintedPages`.
      */
     val usesPrintedPages: Boolean
         get() = this == HAFS_1441

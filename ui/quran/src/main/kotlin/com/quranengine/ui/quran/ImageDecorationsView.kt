@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.quranengine.ui.theme.QuranColors
@@ -48,6 +49,8 @@ fun ImageDecorationsView(
     decorations: ImageDecorations,
     modifier: Modifier = Modifier,
     viewSize: Size = Size.Zero,
+    // Multiply for solid pages: tints the paper and leaves the ink as it is.
+    blendMode: BlendMode = BlendMode.SrcOver,
 ) {
     if (decorations.imageSize == Size.Zero || viewSize == Size.Zero) return
 
@@ -57,7 +60,7 @@ fun ImageDecorationsView(
     Canvas(modifier = modifier.fillMaxSize()) {
         // Draw word highlights
         for (highlight in decorations.wordHighlights) {
-            drawHighlightRect(highlight.rect, highlight.color, scaleX, scaleY)
+            drawHighlightRect(highlight.rect, highlight.color, scaleX, scaleY, blendMode)
         }
     }
 }
@@ -67,10 +70,12 @@ private fun DrawScope.drawHighlightRect(
     color: Color,
     scaleX: Float,
     scaleY: Float,
+    blendMode: BlendMode,
 ) {
     drawRect(
         color = color,
         topLeft = Offset(rect.left * scaleX, rect.top * scaleY),
         size = Size(rect.width() * scaleX, rect.height() * scaleY),
+        blendMode = blendMode,
     )
 }

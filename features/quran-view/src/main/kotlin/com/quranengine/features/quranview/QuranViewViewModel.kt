@@ -670,10 +670,10 @@ class QuranViewViewModel @Inject constructor(
 
             val resources = reading.imageResources
             val readingRoot = File(baseDir, "readings/${reading.localPath}")
-            val databaseFile = resources.databasePath?.let { File(readingRoot, it) }
+            val databaseFile = File(readingRoot, resources.databasePath)
             val imagesDirectory = File(readingRoot, resources.imagesPath)
 
-            if (databaseFile?.isFile == false || !imagesDirectory.isDirectory) {
+            if (!databaseFile.isFile || !imagesDirectory.isDirectory) {
                 throw MissingReadingResourcesException(
                     reading = reading,
                     databaseFile = databaseFile,
@@ -681,18 +681,16 @@ class QuranViewViewModel @Inject constructor(
                 )
             }
 
-            val database = databaseFile?.let { ReadOnlyDatabase.openFile(it) }
+            val database = ReadOnlyDatabase.openFile(databaseFile)
             try {
-                val persistence = database?.let { SqliteWordFramePersistence(it) }
+                val persistence = SqliteWordFramePersistence(database)
                 val imageService = ImageDataService(
                     persistence = persistence,
                     imagesDirectory = imagesDirectory,
                     imageFileExtension = reading.imageFileExtension,
                 )
                 val imagePage = imageService.imageForPage(page)
-                val rawWordFrames = WordFrameCollection(
-                    persistence?.wordFrameCollectionForPage(page).orEmpty(),
-                )
+                val rawWordFrames = WordFrameCollection(persistence.wordFrameCollectionForPage(page))
                 val wordFramesByAyah = page.firstVerse.arrayTo(page.lastVerse)
                     .associateWith { ayah -> rawWordFrames.wordFramesForVerse(ayah) }
 
@@ -721,7 +719,7 @@ class QuranViewViewModel @Inject constructor(
                     wordFramesByAyah = wordFramesByAyah,
                 )
             } finally {
-                database?.close()
+                database.close()
             }
         }
 }
@@ -733,10 +731,10 @@ private data class PageImageContent(
 
 private class MissingReadingResourcesException(
     reading: Reading,
-    databaseFile: File?,
+    databaseFile: File,
     imagesDirectory: File,
 ) : IllegalStateException(
-    "Reading resources for ${reading.localPath} are unavailable. Expected ${databaseFile?.absolutePath} and ${imagesDirectory.absolutePath}."
+    "Reading resources for ${reading.localPath} are unavailable. Expected ${databaseFile.absolutePath} and ${imagesDirectory.absolutePath}."
 )
 
 private fun Page.localizedSuraTitle(localizer: Localizer): String {
@@ -817,7 +815,8 @@ private fun ContentImageState.withReadingHighlight(
 ): ContentImageState {
     val readingHighlight = progress?.let { current ->
         val frames = wordFramesByAyah[current.ayah].orEmpty()
-        when (highlightStyle) {
+        // Printed pages have a box per line, not per word: always the whole ayah.
+        when (if (usesPrintedPages) ReadingHighlightStyle.LINE else highlightStyle) {
             // The whole currently-playing ayah, as a continuous bar per line.
             ReadingHighlightStyle.LINE -> frames.toLineHighlights(QuranColors.wordHighlight)
             // Just the single word the reciter is currently on.
