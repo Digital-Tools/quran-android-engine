@@ -19,5 +19,5 @@ val Reading.displaySubtitle: String
         Reading.HAFS_1421 -> "An earlier Madani print"
         Reading.HAFS_1440 -> "A more recent Madani print"
         Reading.HAFS_1441 -> "King Fahd Glorious Quran Printing Complex pages, as printed"
-        Reading.TAJWEED -> "Color-coded tajweed rules"
+        Reading.TAJWEED -> "The tajweed rules in colour. Fonts and page layout by Quran Foundation"
     }

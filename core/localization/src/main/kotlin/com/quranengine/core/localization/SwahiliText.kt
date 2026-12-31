@@ -171,6 +171,8 @@ internal val swahiliText: Map<String, String> = mapOf(
     "Download error" to "Hitilafu ya kupakua",
     "Audio download error" to "Hitilafu ya kupakua sauti",
     "Failed to load translations" to "Imeshindwa kupakia tafsiri",
+    "This page needs the internet the first time you open it." to
+        "Ukurasa huu unahitaji intaneti mara ya kwanza unapoufungua.",
     "Error Loading Content" to "Hitilafu ya kupakia",
     "Error Loading Translation" to "Hitilafu ya kupakia tafsiri",
     "An unknown error occurred" to "Hitilafu isiyojulikana",

@@ -1,5 +1,7 @@
 package com.quranengine.features.quranview
 
+import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.RectF
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -17,6 +19,8 @@ import com.quranengine.domain.annotationservice.LastPageService
 import com.quranengine.domain.annotationservice.LastPageUpdater
 import com.quranengine.domain.annotationservice.NoteService
 import com.quranengine.domain.annotationservice.PageBookmarkService
+import com.quranengine.domain.imageservice.FontPageRenderer
+import com.quranengine.domain.imageservice.FontPageStore
 import com.quranengine.domain.imageservice.ImageDataService
 import com.quranengine.domain.qurantextkit.AyahShareUseCase
 import com.quranengine.domain.qurantextkit.decoratedName
@@ -48,11 +52,14 @@ import com.quranengine.model.qurantext.TranslationText
 import com.quranengine.domain.translationservice.SelectedTranslationsPreferences
 import com.quranengine.ui.quran.ImageDecorations
 import com.quranengine.ui.quran.QuranImageRenderMode
+import com.quranengine.ui.quran.R
 import com.quranengine.ui.quran.WordHighlight
 import com.quranengine.ui.quran.toLineHighlights
 import com.quranengine.ui.theme.QuranColors
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Named
 import kotlinx.coroutines.Dispatchers
@@ -87,6 +94,8 @@ class QuranViewViewModel @Inject constructor(
     private val readingAssetsInstaller: ReadingAssetsInstaller,
     private val readingResourcesService: ReadingResourcesService,
     private val quranContentBootstrap: QuranContentBootstrap,
+    private val fontPageStore: FontPageStore,
+    @ApplicationContext private val context: Context,
     @Named("baseDir") private val baseDir: File,
 ) : ViewModel() {
 
@@ -120,6 +129,12 @@ class QuranViewViewModel @Inject constructor(
     /** The mushaf pages' download (first launch, or a newly picked mushaf). */
     val readingDownload: StateFlow<ReadingResourcesService.ResourceStatus?> =
         readingResourcesService.status
+
+    private val fontPageRenderer by lazy {
+        // 1710 px wide is sharp enough for the 1600 px wide pages.
+        val options = BitmapFactory.Options().apply { inSampleSize = 2 }
+        FontPageRenderer(BitmapFactory.decodeResource(context.resources, R.drawable.quran_sura_header, options))
+    }
 
     private val basePageContents = mutableMapOf<Int, PageImageContent>()
     private val basePageTranslationContents = mutableMapOf<Int, TranslationPageContent>()
@@ -669,6 +684,8 @@ class QuranViewViewModel @Inject constructor(
             // Downloaded mushafs: wait for the pages (a spinner meanwhile).
             readingResourcesService.awaitReady(reading)
 
+            if (reading.usesFontPages) return@withContext loadFontPage(page)
+
             val resources = reading.imageResources
             val readingRoot = File(baseDir, "readings/${reading.localPath}")
             val databaseFile = File(readingRoot, resources.databasePath)
@@ -724,6 +741,32 @@ class QuranViewViewModel @Inject constructor(
                 database.close()
             }
         }
+
+    private suspend fun loadFontPage(page: Page): PageImageContent {
+        val result = try {
+            fontPageStore.render(page, fontPageRenderer)
+        } catch (error: IOException) {
+            throw IOException(tr("This page needs the internet the first time you open it."), error)
+        }
+        val wordFramesByAyah = page.firstVerse.arrayTo(page.lastVerse)
+            .associateWith { ayah -> result.wordFrames.wordFramesForVerse(ayah) }
+        return PageImageContent(
+            state = ContentImageState(
+                bitmap = result.image,
+                renderMode = QuranImageRenderMode.INVERT_IN_DARK_MODE,
+                decorations = ImageDecorations(
+                    imageSize = Size(result.image.width.toFloat(), result.image.height.toFloat()),
+                ),
+                quarterName = page.localizedQuarterTitle(localizer),
+                suraNames = page.localizedSuraTitle(localizer),
+                decoratedSuraName = page.startSura.decoratedName(),
+                pageNumber = page.pageNumber.toString(),
+                isLoading = false,
+                wordFramesByAyah = wordFramesByAyah,
+            ),
+            wordFramesByAyah = wordFramesByAyah,
+        )
+    }
 }
 
 private data class PageImageContent(

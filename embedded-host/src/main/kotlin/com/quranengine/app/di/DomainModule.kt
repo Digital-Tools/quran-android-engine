@@ -1,6 +1,7 @@
 package com.quranengine.app.di
 
 import android.content.Context
+import android.net.ConnectivityManager
 import androidx.media3.session.MediaSession
 import com.quranengine.core.audioplayer.NowPlayingUpdater
 import com.quranengine.core.audioplayer.QueuePlayer
@@ -37,6 +38,7 @@ import com.quranengine.domain.quranaudiokit.QueuingPlayer
 import com.quranengine.domain.audiotimingservice.ReciterTimingRetriever
 import com.quranengine.domain.qurantextkit.AyahShareUseCase
 import com.quranengine.domain.qurantextkit.CompositeSearcher
+import com.quranengine.domain.imageservice.FontPageStore
 import com.quranengine.domain.qurantextkit.FontSizePreferences
 import com.quranengine.domain.qurantextkit.QuranTextDataService
 import com.quranengine.domain.qurantextkit.QuranContentStatePreferences
@@ -52,6 +54,7 @@ import com.quranengine.domain.readingservice.ReadingPreferences
 import com.quranengine.domain.readingservice.ReadingRemoteResources
 import com.quranengine.domain.readingservice.ReadingResourcesService
 import com.quranengine.domain.readingservice.VerseTextAssetsInstaller
+import com.quranengine.domain.readingservice.localPath
 import com.quranengine.domain.reciterservice.ReciterDataRetriever
 import com.quranengine.domain.reciterservice.ReciterDataSource
 import com.quranengine.domain.reciterservice.AudioUnzipper
@@ -73,6 +76,7 @@ import com.quranengine.domain.translationservice.TranslationAssetsInstaller
 import com.quranengine.domain.translationservice.QuranContentBootstrap
 import com.quranengine.domain.translationservice.TranslationsVersionUpdater
 import com.quranengine.model.qurankit.Quran
+import com.quranengine.model.qurankit.Reading
 import com.quranengine.model.qurantext.SearchResults
 import com.quranengine.model.qurantext.Translation
 import com.quranengine.ui.theme.ThemePreferences
@@ -159,6 +163,22 @@ object DomainModule {
         @Named("baseDir") baseDir: File,
     ): ReadingResourcesService =
         ReadingResourcesService(fileSystem, zipper, downloadManager, remoteResources, readingPreferences, baseDir)
+
+    @Provides
+    @Singleton
+    fun provideFontPageStore(
+        @ApplicationContext context: Context,
+        scope: CoroutineScope,
+        @Named("baseDir") baseDir: File,
+    ): FontPageStore {
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        return FontPageStore(
+            directory = File(baseDir, "readings/${Reading.TAJWEED.localPath}"),
+            scope = scope,
+            // Mobile data is only used for the pages that are opened.
+            mayPrefetch = { connectivity.activeNetwork != null && !connectivity.isActiveNetworkMetered },
+        )
+    }
 
     @Provides
     @Singleton

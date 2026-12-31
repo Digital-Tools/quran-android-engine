@@ -15,18 +15,18 @@ import kotlin.math.roundToInt
  * Swaps light and dark and keeps the hue: an inversion followed by half a turn
  * of the hue, so a pale green turns into a deep green, not into purple.
  */
-private val darkPagePaint = Paint().apply {
-    colorFilter = ColorFilter.colorMatrix(
-        ColorMatrix(
-            floatArrayOf(
-                0.574f, -1.430f, -0.144f, 0f, 255f,
-                -0.426f, -0.430f, -0.144f, 0f, 255f,
-                -0.426f, -1.430f, 0.856f, 0f, 255f,
-                0f, 0f, 0f, 1f, 0f,
-            ),
+internal val darkPageColorFilter = ColorFilter.colorMatrix(
+    ColorMatrix(
+        floatArrayOf(
+            0.574f, -1.430f, -0.144f, 0f, 255f,
+            -0.426f, -0.430f, -0.144f, 0f, 255f,
+            -0.426f, -1.430f, 0.856f, 0f, 255f,
+            0f, 0f, 0f, 1f, 0f,
         ),
-    )
-}
+    ),
+)
+
+private val darkPagePaint = Paint().apply { colorFilter = darkPageColorFilter }
 
 /**
  * Lays out a printed page so that [visibleWidth] (fractions of the page's

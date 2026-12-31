@@ -13,7 +13,7 @@ enum class Reading(val value: Int) {
             HAFS_1440 -> Quran.hafsMadani1440
             HAFS_1421 -> Quran.hafsMadani1440
             HAFS_1441 -> Quran.hafsMadani1440
-            TAJWEED -> Quran.hafsMadani1405
+            TAJWEED -> Quran.hafsMadani1440
         }
 
     /**
@@ -25,6 +25,14 @@ enum class Reading(val value: Int) {
      */
     val usesPrintedPages: Boolean
         get() = this == HAFS_1441
+
+    /**
+     * Quran Foundation's QCF mushafs: the device draws the pages from their page
+     * fonts, so there is no picture and the place of every word is known.
+     * Mirrors quran-ios `Reading.usesFontPages`.
+     */
+    val usesFontPages: Boolean
+        get() = this == TAJWEED
 
     val imageFileExtension: String
         get() = if (usesPrintedPages) "webp" else "png"

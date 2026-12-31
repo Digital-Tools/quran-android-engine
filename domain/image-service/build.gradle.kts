@@ -10,6 +10,8 @@ dependencies {
     implementation(project(":core:utilities"))
     implementation(libs.coroutines.core)
     implementation(libs.timber)
+    testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
 }
 
 android {

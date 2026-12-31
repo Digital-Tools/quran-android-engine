@@ -30,6 +30,8 @@ android {
     }
 
     compileOptions {
+        // java.time on Android 7, as in the Mizan app.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -48,6 +50,7 @@ hilt {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation(project(":embedded-host"))
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
