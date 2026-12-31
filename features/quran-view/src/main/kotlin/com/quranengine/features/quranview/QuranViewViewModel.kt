@@ -34,6 +34,7 @@ import com.quranengine.domain.readingservice.localPath
 import com.quranengine.domain.translationservice.QuranContentBootstrap
 import com.quranengine.features.qurancontent.ContentState
 import com.quranengine.features.quranimage.ContentImageState
+import com.quranengine.features.quranimage.printedPageVisibleWidth
 import com.quranengine.features.qurantranslation.TranslationItem
 import com.quranengine.features.audiobanner.AyahPlaybackProgress
 import com.quranengine.model.qurangeometry.WordFrameCollection
@@ -698,11 +699,12 @@ class QuranViewViewModel @Inject constructor(
                     state = ContentImageState(
                         bitmap = imagePage.image,
                         renderMode = if (reading.usesPrintedPages) {
-                            QuranImageRenderMode.ORIGINAL
+                            QuranImageRenderMode.PRINTED
                         } else {
                             QuranImageRenderMode.TINTED
                         },
                         usesPrintedPages = reading.usesPrintedPages,
+                        visibleWidth = if (reading.usesPrintedPages) printedPageVisibleWidth(page) else 0f..1f,
                         decorations = ImageDecorations(
                             imageSize = Size(
                                 width = imagePage.image.width.toFloat(),

@@ -17,9 +17,9 @@ enum class Reading(val value: Int) {
         }
 
     /**
-     * The King Fahd Complex's own pages, shown exactly as printed: the frame,
-     * juz, sura names and page number are part of the picture and the colours
-     * stay in dark mode. The ayah positions are Mizan's own (mizan-app
+     * The King Fahd Complex's own pages, shown as printed: the frame, juz,
+     * sura names and page number are part of the picture. Dark themes only show
+     * it with light and dark swapped; the file itself is never changed. The ayah positions are Mizan's own (mizan-app
      * `scripts/cdn/mushaf_1441`): one box per ayah and line, not per word.
      * Mirrors quran-ios `Reading.usesPrintedPages`.
      */

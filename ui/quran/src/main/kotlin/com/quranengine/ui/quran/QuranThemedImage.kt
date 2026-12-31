@@ -18,8 +18,8 @@ enum class QuranImageRenderMode {
     TINTED,
     INVERT_IN_DARK_MODE,
 
-    /** The picture as it is, in every theme. */
-    ORIGINAL,
+    /** A solid page with its own colours; [printedPage] darkens it in dark themes. */
+    PRINTED,
 }
 
 @Composable
@@ -33,7 +33,7 @@ fun QuranThemedImage(
     val isDark = isSystemInDarkTheme()
     val processedBitmap = remember(bitmap, isDark, renderMode) {
         when (renderMode) {
-            QuranImageRenderMode.TINTED, QuranImageRenderMode.ORIGINAL -> bitmap
+            QuranImageRenderMode.TINTED, QuranImageRenderMode.PRINTED -> bitmap
             QuranImageRenderMode.INVERT_IN_DARK_MODE -> {
                 if (isDark) invertBitmap(bitmap) else bitmap
             }

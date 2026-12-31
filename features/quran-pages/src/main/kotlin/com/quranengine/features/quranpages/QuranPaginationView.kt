@@ -10,8 +10,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.quranengine.ui.pager.QuranPager
 import com.quranengine.ui.quran.PageMiddleSeparator
+import com.quranengine.ui.quran.LocalPageCenterPadding
 import com.quranengine.ui.quran.PageSide
 import com.quranengine.ui.quran.PageSideSeparator
+import com.quranengine.ui.quran.pageCenterPadding
 import com.quranengine.ui.theme.themedBackground
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -92,17 +94,19 @@ private fun SinglePagePager(
         val page = pages[index]
         val isRightSide = page % 2 == 1
 
-        Row(modifier = Modifier.fillMaxSize()) {
-            if (isRightSide) {
-                PageSideSeparator(side = PageSide.START)
-                Box(modifier = Modifier.weight(1f)) {
-                    pageContent(page)
+        CompositionLocalProvider(LocalPageCenterPadding provides pageCenterPadding(isRightSide)) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                if (isRightSide) {
+                    PageSideSeparator(side = PageSide.START)
+                    Box(modifier = Modifier.weight(1f)) {
+                        pageContent(page)
+                    }
+                } else {
+                    Box(modifier = Modifier.weight(1f)) {
+                        pageContent(page)
+                    }
+                    PageSideSeparator(side = PageSide.END)
                 }
-            } else {
-                Box(modifier = Modifier.weight(1f)) {
-                    pageContent(page)
-                }
-                PageSideSeparator(side = PageSide.END)
             }
         }
     }

@@ -2,10 +2,12 @@ package com.quranengine.ui.quran
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -13,6 +15,22 @@ import androidx.compose.ui.unit.dp
 import com.quranengine.ui.theme.QuranTheme
 
 enum class PageSide { START, END }
+
+private val SideSeparatorWidth = 12.dp
+
+/**
+ * The space a page needs to stand in the middle of the screen, when there is a
+ * separator on one side of it only.
+ */
+val LocalPageCenterPadding = compositionLocalOf<PaddingValues> { PaddingValues.Absolute() }
+
+/** See [LocalPageCenterPadding]; the reader runs right to left. */
+fun pageCenterPadding(isRightSide: Boolean): PaddingValues =
+    if (isRightSide) {
+        PaddingValues.Absolute(left = SideSeparatorWidth)
+    } else {
+        PaddingValues.Absolute(right = SideSeparatorWidth)
+    }
 
 @Composable
 fun PageSideSeparator(
@@ -25,7 +43,7 @@ fun PageSideSeparator(
         PageSide.END -> listOf(Color.Transparent, colors.pageSeparatorBackground, colors.pageSeparatorLine)
     }
 
-    Row(modifier = modifier.width(12.dp).fillMaxHeight()) {
+    Row(modifier = modifier.width(SideSeparatorWidth).fillMaxHeight()) {
         // Decorative line
         if (side == PageSide.START) {
             Box(

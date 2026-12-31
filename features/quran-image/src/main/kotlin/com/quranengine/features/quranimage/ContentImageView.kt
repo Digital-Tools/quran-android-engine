@@ -53,10 +53,9 @@ fun ContentImageView(
     }
 
     AdaptiveImageScrollView(
-        // The printed page is a white sheet: in light themes the screen around
-        // it is white too, in dark ones it stands on the dark background.
-        modifier = if (state.usesPrintedPages && !QuranTheme.isDark) {
-            modifier.background(Color.White)
+        // The printed page is a solid sheet: the screen around it has the same colour.
+        modifier = if (state.usesPrintedPages) {
+            modifier.background(if (QuranTheme.isDark) Color.Black else Color.White)
         } else {
             modifier
         },
@@ -77,6 +76,15 @@ fun ContentImageView(
     ) { containerSize ->
         Box(
             modifier = Modifier
+                .then(
+                    if (state.usesPrintedPages) {
+                        Modifier
+                            .padding(LocalPageCenterPadding.current)
+                            .printedPage(state.visibleWidth, QuranTheme.isDark)
+                    } else {
+                        Modifier
+                    },
+                )
                 .fillMaxWidth()
                 .onSizeChanged { viewSize = it }
                 .onGloballyPositioned { imageCoords = it }
