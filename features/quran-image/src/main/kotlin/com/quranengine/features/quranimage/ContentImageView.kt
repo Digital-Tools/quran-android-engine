@@ -6,6 +6,8 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -17,6 +19,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.quranengine.ui.components.LoadingView
 import com.quranengine.ui.quran.*
@@ -60,7 +63,17 @@ fun ContentImageView(
             modifier
         },
         header = {
-            if (!state.usesPrintedPages) {
+            if (state.usesPrintedPages) {
+                // The juz and sura names are printed on the page. The line is there
+                // on every page, so that the page keeps its place.
+                Text(
+                    text = state.quarterName,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = QuranTheme.colors.secondaryText,
+                    minLines = 1,
+                )
+            } else {
                 QuranPageHeader(
                     quarterName = state.quarterName,
                     suraNames = state.suraNames,
@@ -80,7 +93,15 @@ fun ContentImageView(
                     if (state.usesPrintedPages) {
                         Modifier
                             .padding(LocalPageCenterPadding.current)
-                            .printedPage(state.visibleWidth, QuranTheme.isDark)
+                            .printedPage(
+                                fittedVisibleWidth(
+                                    narrow = state.visibleWidth,
+                                    roomy = state.roomyVisibleWidth,
+                                    imageSize = Size(bitmap.width.toFloat(), bitmap.height.toFloat()),
+                                    availableSize = containerSize,
+                                ),
+                                QuranTheme.isDark,
+                            )
                     } else {
                         Modifier
                     },

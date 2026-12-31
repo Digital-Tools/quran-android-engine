@@ -16,4 +16,5 @@ dependencies {
     implementation(libs.coroutines.core)
     implementation(libs.timber)
     debugImplementation(libs.compose.ui.tooling)
+    testImplementation(libs.junit)
 }

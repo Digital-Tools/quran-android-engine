@@ -38,6 +38,7 @@ import com.quranengine.domain.readingservice.localPath
 import com.quranengine.domain.translationservice.QuranContentBootstrap
 import com.quranengine.features.qurancontent.ContentState
 import com.quranengine.features.quranimage.ContentImageState
+import com.quranengine.features.quranimage.printedPageRoomyVisibleWidth
 import com.quranengine.features.quranimage.printedPageVisibleWidth
 import com.quranengine.features.qurantranslation.TranslationItem
 import com.quranengine.features.audiobanner.AyahPlaybackProgress
@@ -722,13 +723,20 @@ class QuranViewViewModel @Inject constructor(
                         },
                         usesPrintedPages = reading.usesPrintedPages,
                         visibleWidth = if (reading.usesPrintedPages) printedPageVisibleWidth(page) else 0f..1f,
+                        roomyVisibleWidth = if (reading.usesPrintedPages) printedPageRoomyVisibleWidth(page) else 0f..1f,
                         decorations = ImageDecorations(
                             imageSize = Size(
                                 width = imagePage.image.width.toFloat(),
                                 height = imagePage.image.height.toFloat(),
                             ),
                         ),
-                        quarterName = page.localizedQuarterTitle(localizer),
+                        // The signs of a printed page's margin are off a phone's
+                        // screen, so its header names the hizb.
+                        quarterName = if (reading.usesPrintedPages && page.quarter == null) {
+                            ""
+                        } else {
+                            page.localizedQuarterTitle(localizer)
+                        },
                         suraNames = page.localizedSuraTitle(localizer),
                         decoratedSuraName = page.startSura.decoratedName(),
                         pageNumber = page.pageNumber.toString(),

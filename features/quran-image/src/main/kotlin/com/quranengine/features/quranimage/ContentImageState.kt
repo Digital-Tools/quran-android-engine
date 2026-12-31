@@ -18,6 +18,8 @@ data class ContentImageState(
      * 0..1 it leaves blank space. See `printedPageVisibleWidth`.
      */
     val visibleWidth: ClosedFloatingPointRange<Float> = 0f..1f,
+    /** Used instead where there is room for it; see `fittedVisibleWidth`. */
+    val roomyVisibleWidth: ClosedFloatingPointRange<Float> = visibleWidth,
     val decorations: ImageDecorations = ImageDecorations(),
     val quarterName: String = "",
     val suraNames: String = "",
@@ -29,15 +31,21 @@ data class ContentImageState(
 )
 
 /**
- * Printed pages have a wide outer margin for the hizb and sajda signs. The same
- * blank space is left on the inner side, so the page's frame stands in the
- * middle and is equally large on every page. In pixels of the 1920 px wide
- * pages: the frame is 1628 px wide and starts 16 px from the inner edge.
+ * The printed page's frame, which fills the width of a phone. In pixels of the
+ * 1920 px wide pages: the frame is 1628 px wide and starts 16 px from the inner
+ * edge; the hizb and sajda signs start 50 px outside it.
  * Mirrors quran-ios `ContentImageViewModel.visibleWidth`.
  */
-fun printedPageVisibleWidth(page: Page): ClosedFloatingPointRange<Float> {
+fun printedPageVisibleWidth(page: Page): ClosedFloatingPointRange<Float> = printedPageWidth(page, 842f)
+
+/**
+ * The frame with its outer margin, where the hizb and sajda signs are, and the
+ * same blank space on the inner side, so the frame stands in the middle.
+ */
+fun printedPageRoomyVisibleWidth(page: Page): ClosedFloatingPointRange<Float> = printedPageWidth(page, 1066f)
+
+private fun printedPageWidth(page: Page, halfWidth: Float): ClosedFloatingPointRange<Float> {
     if (page.pageNumber <= 2) return 0f..1f
     val center = if (page.pageNumber % 2 == 1) 830f else 1090f
-    val halfWidth = 1066f
     return (center - halfWidth) / 1920f..(center + halfWidth) / 1920f
 }
