@@ -23,7 +23,7 @@ class FontPageTest {
 
     private fun store(answer: ByteArray = font): FontPageStore {
         File(folder.root, FontPageStore.LAYOUT_FILE).apply { parentFile!!.mkdirs(); writeText("{}") }
-        return FontPageStore(folder.root, CoroutineScope(Dispatchers.IO), { wifi }, prefetchPauseMillis = 0) { url ->
+        return FontPageStore(folder.root, CoroutineScope(Dispatchers.IO), { wifi }, { error("not used") }, prefetchPauseMillis = 0) { url ->
             loaded += url.substringAfterLast('/')
             answer
         }

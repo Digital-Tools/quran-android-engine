@@ -1,6 +1,7 @@
 package com.quranengine.app.di
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import androidx.media3.session.MediaSession
 import com.quranengine.core.audioplayer.NowPlayingUpdater
@@ -150,7 +151,16 @@ object DomainModule {
     @Singleton
     fun provideReadingRemoteResources(
         @Named("mushafHost") mushafHost: String,
-    ): ReadingRemoteResources = MizanReadingRemoteResources(mushafHost)
+        @ApplicationContext context: Context,
+    ): ReadingRemoteResources {
+        // The host app's key for the layout server, from its manifest.
+        val metadata = context.packageManager
+            .getApplicationInfo(context.packageName, PackageManager.GET_META_DATA).metaData
+        return MizanReadingRemoteResources(
+            mushafHost = mushafHost,
+            layoutKey = metadata?.getString("com.quranengine.readings.LAYOUT_KEY"),
+        )
+    }
 
     @Provides
     @Singleton
@@ -169,12 +179,17 @@ object DomainModule {
     fun provideFontPageStore(
         @ApplicationContext context: Context,
         scope: CoroutineScope,
+        remoteResources: ReadingRemoteResources,
         @Named("baseDir") baseDir: File,
     ): FontPageStore {
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
         return FontPageStore(
             directory = File(baseDir, "readings/${Reading.TAJWEED.localPath}"),
             scope = scope,
+            loadLayout = {
+                val resource = checkNotNull(remoteResources.resource(Reading.TAJWEED))
+                FontPageStore.download(resource.url, resource.headers)
+            },
             // Mobile data is only used for the pages that are opened.
             mayPrefetch = { connectivity.activeNetwork != null && !connectivity.isActiveNetworkMetered },
         )

@@ -15,6 +15,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.QuranEngine">
 
+        <meta-data
+            android:name="com.quranengine.readings.LAYOUT_KEY"
+            android:value="${mushafLayoutKey}" />
+
         <activity
             android:name="com.quranengine.embeddedhost.QuranHostActivity"
             android:exported="true"

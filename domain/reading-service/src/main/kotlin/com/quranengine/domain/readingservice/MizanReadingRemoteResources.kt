@@ -13,12 +13,26 @@ import com.quranengine.model.qurankit.Reading
  * is `<localPath>/images_<width>.zip` with `width_<width>/` and `databases/`
  * at its top; [RemoteResource.extractDestination] unzips it into
  * `readings/<localPath>/images_<width>/`, where [Reading.imageResources] looks.
+ *
+ * @param layoutKey opens [layoutHost], which serves the layout of the mushafs
+ *   drawn from fonts to the Mizan app only (mizan-app `scripts/mushaf_qf`).
+ *   Without it they are "coming soon". Never write the key in this repository.
  */
 class MizanReadingRemoteResources(
     private val mushafHost: String,
-    private val hostedReadings: Set<Reading> = setOf(Reading.HAFS_1405, Reading.HAFS_1441, Reading.TAJWEED),
+    private val hostedReadings: Set<Reading> = setOf(Reading.HAFS_1405, Reading.HAFS_1441),
+    private val layoutHost: String = "https://pocketbase.mizanapp.org/mushaf-layout/",
+    private val layoutKey: String? = null,
 ) : ReadingRemoteResources {
     override fun resource(reading: Reading): RemoteResource {
+        if (reading.usesFontPages && !layoutKey.isNullOrBlank()) {
+            return RemoteResource(
+                url = "$layoutHost${reading.localPath}.json",
+                reading = reading,
+                version = 1,
+                headers = mapOf("X-Mizan-Key" to layoutKey),
+            )
+        }
         val host = if (reading in hostedReadings) mushafHost else PLACEHOLDER_HOST
         val images = reading.imageResources.imagesPath.substringBefore('/')
         return RemoteResource(

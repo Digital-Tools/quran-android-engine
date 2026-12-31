@@ -21,6 +21,8 @@ data class RemoteResource(
     val url: String,
     val reading: Reading,
     val version: Int,
+    /** Only for [Reading.usesFontPages]: what the layout's server asks for. */
+    val headers: Map<String, String> = emptyMap(),
 ) {
     val downloadDestination: RelativeFilePath =
         READINGS_PATH.appendingPathComponent(reading.localPath, isDirectory = true)

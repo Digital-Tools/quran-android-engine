@@ -26,13 +26,15 @@ import kotlin.math.abs
  * offline. Mirrors quran-ios `FontPageStore`.
  *
  * @param directory the mushaf's own folder; see [LAYOUT_FILE].
+ * @param loadLayout see [FontPageLayout].
  */
 class FontPageStore(
     private val directory: File,
     private val scope: CoroutineScope,
     private val mayPrefetch: () -> Boolean,
+    private val loadLayout: () -> ByteArray,
     private val prefetchPauseMillis: Long = 400,
-    private val load: (String) -> ByteArray = ::download,
+    private val load: (String) -> ByteArray = { download(it) },
 ) {
     private val layoutFile = File(directory, LAYOUT_FILE)
     private val fontsDirectory = File(directory, "fonts")
@@ -40,15 +42,17 @@ class FontPageStore(
     private val layoutLock = Mutex()
     private var layout: Pair<Long, FontPageLayout>? = null
     private var prefetch: Job? = null
+    private var refresh: Job? = null
 
     suspend fun render(page: Page, renderer: FontPageRenderer): FontPageRenderer.Result =
         withContext(Dispatchers.IO) {
+            val layout = layout()
             val fonts = FontPageRenderer.Fonts(
                 page = pageFont(page.pageNumber),
                 firstPage = pageFont(1),
                 suraNames = Typeface.createFromFile(fontFile(SURA_NAMES)),
             )
-            val result = renderer.render(page, layout(), fonts)
+            val result = renderer.render(page, layout, fonts)
             startPrefetch(from = page.pageNumber)
             result
         }
@@ -77,10 +81,37 @@ class FontPageStore(
         }.also { prefetch = it }
     }
 
+    /**
+     * The saved layout is used at once, also when it is old: the new one is then
+     * loaded beside it, for the pages opened after that.
+     */
     private suspend fun layout(): FontPageLayout = layoutLock.withLock {
+        if (!layoutFile.isFile) refreshLayout()
+        if (abs(System.currentTimeMillis() - layoutFile.lastModified()) > LAYOUT_AGE_MILLIS && refresh?.isActive != true) {
+            refresh = scope.launch(Dispatchers.IO) {
+                try {
+                    refreshLayout()
+                } catch (e: IOException) {
+                    Timber.w(e, "Quran fonts: the layout was not refreshed")
+                }
+            }
+        }
         val modified = layoutFile.lastModified()
         layout?.takeIf { it.first == modified }?.second
             ?: FontPageLayout.read(layoutFile).also { layout = modified to it }
+    }
+
+    private fun refreshLayout() {
+        val data = loadLayout()
+        directory.mkdirs()
+        val part = File(directory, "$LAYOUT_FILE.part")
+        part.writeBytes(data)
+        // A broken answer must not replace a good file.
+        val pages = runCatching { FontPageLayout.read(part).pages.size }.getOrDefault(0)
+        if (pages != PAGE_COUNT || !part.renameTo(layoutFile)) {
+            part.delete()
+            throw IOException("The layout has $pages pages")
+        }
     }
 
     private suspend fun pageFont(page: Int): FontPageRenderer.PageFont {
@@ -112,10 +143,13 @@ class FontPageStore(
     private fun file(name: String) = File(fontsDirectory, name)
 
     companion object {
-        const val LAYOUT_FILE = "images_1280/layout.json"
+        const val LAYOUT_FILE = "layout.json"
         private const val HOST = "https://verses.quran.foundation/fonts/quran"
         private const val SURA_NAMES = "sura_names.ttf"
         private const val PAGE_COUNT = 604
+
+        /** Quran Foundation asks for a refresh at least every 7 days. */
+        private const val LAYOUT_AGE_MILLIS = 5L * 24 * 60 * 60 * 1000
 
         private fun pageFontName(page: Int) = "p$page.ttf"
 
@@ -123,10 +157,11 @@ class FontPageStore(
         private fun isFont(data: ByteArray): Boolean =
             data.size > 1000 && data[0].toInt() == 0 && data[1].toInt() == 1 && data[2].toInt() == 0 && data[3].toInt() == 0
 
-        private fun download(url: String): ByteArray {
+        fun download(url: String, headers: Map<String, String> = emptyMap()): ByteArray {
             val connection = URL(url).openConnection() as HttpURLConnection
             connection.connectTimeout = 15_000
             connection.readTimeout = 30_000
+            headers.forEach(connection::setRequestProperty)
             try {
                 if (connection.responseCode != 200) throw IOException("HTTP ${connection.responseCode} for $url")
                 val expected = connection.contentLength

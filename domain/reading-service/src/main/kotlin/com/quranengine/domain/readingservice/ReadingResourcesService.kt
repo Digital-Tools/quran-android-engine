@@ -88,6 +88,12 @@ class ReadingResourcesService(
             return
         }
 
+        if (reading.usesFontPages) {
+            // FontPageStore loads the layout and each page's font.
+            send(ResourceStatus.Ready, reading)
+            return
+        }
+
         if (fileSystem.fileExists(remoteResource.successFilePath, baseDir)) {
             Timber.i("Resources: Reading %s has been downloaded and saved locally before", reading)
             send(ResourceStatus.Ready, reading)
@@ -198,6 +204,7 @@ class ReadingResourcesService(
      * downloading); throws the download's error if it failed.
      */
     suspend fun awaitReady(reading: Reading) {
+        if (reading.usesFontPages) return
         val resource = remoteResources?.resource(reading) ?: return
         if (fileSystem.fileExists(resource.successFilePath, baseDir)) return
         when (val result = status.first { it is ResourceStatus.Ready || it is ResourceStatus.Error }) {

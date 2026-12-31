@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,6 +17,12 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0-alpha"
+
+        // Opens the Tajweed mushaf in this test app; without it "coming soon".
+        val localProperties = Properties().apply {
+            rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+        }
+        manifestPlaceholders["mushafLayoutKey"] = localProperties.getProperty("mizan.mushafLayoutKey", "")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
