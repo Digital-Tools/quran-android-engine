@@ -161,6 +161,8 @@ internal val swahiliText: Map<String, String> = mapOf(
     "Coming soon" to "Inakuja hivi karibuni",
     "The standard Madani mushaf" to "Msahafu wa kawaida wa Madina",
     "An earlier Madani print" to "Chapa ya zamani ya Madina",
+    "King Fahd Glorious Quran Printing Complex pages, as printed" to
+        "Kurasa za Kituo cha Mfalme Fahd cha Kuchapisha Qur'ani Tukufu, kama zilivyochapishwa",
     "Color-coded tajweed rules" to "Kanuni za tajwidi kwa rangi",
     "Tajweed" to "Tajwidi",
     "Only once: after this the Quran works offline." to "Mara moja tu: baada ya hapo Qur'ani inafanya kazi bila intaneti.",

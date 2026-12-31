@@ -62,10 +62,10 @@ class ReadingAssetsInstaller(
         if (!File(readingRoot, INSTALL_MARKER).isFile) return false
 
         val resources = reading.imageResources
-        val requiredFiles = listOf(
+        val requiredFiles = listOfNotNull(
             resources.databasePath,
-            "${resources.imagesPath}/page001.png",
-            "${resources.imagesPath}/page604.png",
+            "${resources.imagesPath}/page001.${reading.imageFileExtension}",
+            "${resources.imagesPath}/page604.${reading.imageFileExtension}",
         )
         return requiredFiles.all { File(readingRoot, it).isFile }
     }

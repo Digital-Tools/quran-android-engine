@@ -10,6 +10,8 @@ import com.quranengine.model.qurangeometry.WordFrame
 data class ContentImageState(
     val bitmap: Bitmap? = null,
     val renderMode: QuranImageRenderMode = QuranImageRenderMode.TINTED,
+    /** The page has its own juz, sura names and number; see `Reading.usesPrintedPages`. */
+    val usesPrintedPages: Boolean = false,
     val decorations: ImageDecorations = ImageDecorations(),
     val quarterName: String = "",
     val suraNames: String = "",

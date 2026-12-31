@@ -8,6 +8,7 @@ val Reading.displayTitle: String
         Reading.HAFS_1405 -> "Hafs (1405 AH)"
         Reading.HAFS_1421 -> "Hafs (1421 AH)"
         Reading.HAFS_1440 -> "Hafs (1440 AH)"
+        Reading.HAFS_1441 -> "Hafs (1441 AH)"
         Reading.TAJWEED -> "Tajweed"
     }
 
@@ -17,5 +18,6 @@ val Reading.displaySubtitle: String
         Reading.HAFS_1405 -> "The standard Madani mushaf"
         Reading.HAFS_1421 -> "An earlier Madani print"
         Reading.HAFS_1440 -> "A more recent Madani print"
+        Reading.HAFS_1441 -> "King Fahd Glorious Quran Printing Complex pages, as printed"
         Reading.TAJWEED -> "Color-coded tajweed rules"
     }

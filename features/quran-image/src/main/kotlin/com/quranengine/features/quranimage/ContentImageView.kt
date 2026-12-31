@@ -1,5 +1,6 @@
 package com.quranengine.features.quranimage
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
@@ -9,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -18,6 +20,7 @@ import androidx.compose.ui.unit.toSize
 import com.quranengine.ui.components.LoadingView
 import com.quranengine.ui.quran.*
 import com.quranengine.ui.theme.QuranColors
+import com.quranengine.ui.theme.QuranTheme
 import com.quranengine.model.qurankit.AyahNumber
 import com.quranengine.model.qurangeometry.WordFrame
 import kotlinx.coroutines.withTimeoutOrNull
@@ -49,16 +52,26 @@ fun ContentImageView(
     }
 
     AdaptiveImageScrollView(
-        modifier = modifier,
+        // The printed page is a white sheet: in light themes the screen around
+        // it is white too, in dark ones it stands on the dark background.
+        modifier = if (state.usesPrintedPages && !QuranTheme.isDark) {
+            modifier.background(Color.White)
+        } else {
+            modifier
+        },
         header = {
-            QuranPageHeader(
-                quarterName = state.quarterName,
-                suraNames = state.suraNames,
-                decoratedSuraName = state.decoratedSuraName,
-            )
+            if (!state.usesPrintedPages) {
+                QuranPageHeader(
+                    quarterName = state.quarterName,
+                    suraNames = state.suraNames,
+                    decoratedSuraName = state.decoratedSuraName,
+                )
+            }
         },
         footer = {
-            QuranPageFooter(pageNumber = state.pageNumber)
+            if (!state.usesPrintedPages) {
+                QuranPageFooter(pageNumber = state.pageNumber)
+            }
         },
     ) { containerSize ->
         Box(

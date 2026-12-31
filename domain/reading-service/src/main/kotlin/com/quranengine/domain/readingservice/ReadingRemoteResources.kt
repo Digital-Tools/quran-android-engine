@@ -66,11 +66,13 @@ val Reading.localPath: String
         Reading.HAFS_1405 -> "hafs_1405"
         Reading.HAFS_1440 -> "hafs_1440"
         Reading.HAFS_1421 -> "hafs_1421"
+        Reading.HAFS_1441 -> "hafs_1441"
         Reading.TAJWEED -> "tajweed"
     }
 
 data class ReadingImageResources(
-    val databasePath: String,
+    /** Ayah positions; null for [Reading.usesPrintedPages]. */
+    val databasePath: String?,
     val imagesPath: String,
 )
 
@@ -87,6 +89,10 @@ val Reading.imageResources: ReadingImageResources
         Reading.HAFS_1440 -> ReadingImageResources(
             databasePath = "images_1352/databases/ayahinfo_1352.db",
             imagesPath = "images_1352/width_1352",
+        )
+        Reading.HAFS_1441 -> ReadingImageResources(
+            databasePath = null,
+            imagesPath = "images_1920/width_1920",
         )
         Reading.TAJWEED -> ReadingImageResources(
             databasePath = "images_1280/databases/ayahinfo_1280.db",

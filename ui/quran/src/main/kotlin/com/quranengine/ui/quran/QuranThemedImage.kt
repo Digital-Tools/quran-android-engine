@@ -17,6 +17,9 @@ import com.quranengine.ui.theme.QuranTheme
 enum class QuranImageRenderMode {
     TINTED,
     INVERT_IN_DARK_MODE,
+
+    /** The picture as it is, in every theme. */
+    ORIGINAL,
 }
 
 @Composable
@@ -30,7 +33,7 @@ fun QuranThemedImage(
     val isDark = isSystemInDarkTheme()
     val processedBitmap = remember(bitmap, isDark, renderMode) {
         when (renderMode) {
-            QuranImageRenderMode.TINTED -> bitmap
+            QuranImageRenderMode.TINTED, QuranImageRenderMode.ORIGINAL -> bitmap
             QuranImageRenderMode.INVERT_IN_DARK_MODE -> {
                 if (isDark) invertBitmap(bitmap) else bitmap
             }

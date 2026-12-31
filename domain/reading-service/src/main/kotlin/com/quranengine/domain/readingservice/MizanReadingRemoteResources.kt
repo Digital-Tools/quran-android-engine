@@ -16,7 +16,7 @@ import com.quranengine.model.qurankit.Reading
  */
 class MizanReadingRemoteResources(
     private val mushafHost: String,
-    private val hostedReadings: Set<Reading> = setOf(Reading.HAFS_1405),
+    private val hostedReadings: Set<Reading> = setOf(Reading.HAFS_1405, Reading.HAFS_1441),
 ) : ReadingRemoteResources {
     override fun resource(reading: Reading): RemoteResource {
         val host = if (reading in hostedReadings) mushafHost else PLACEHOLDER_HOST

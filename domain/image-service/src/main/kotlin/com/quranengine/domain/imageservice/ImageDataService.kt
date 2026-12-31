@@ -14,16 +14,18 @@ import timber.log.Timber
 import java.io.File
 
 class ImageDataService(
-    private val persistence: WordFramePersistence,
+    /** Null for pages without ayah positions. */
+    private val persistence: WordFramePersistence?,
     private val imagesDirectory: File,
+    private val imageFileExtension: String = "png",
 ) {
     private val processor = WordFrameProcessor()
 
     suspend fun suraHeaders(page: Page): List<SuraHeaderLocation> =
-        persistence.suraHeaders(page)
+        persistence?.suraHeaders(page).orEmpty()
 
     suspend fun ayahNumbers(page: Page): List<AyahNumberLocation> =
-        persistence.ayahNumbers(page)
+        persistence?.ayahNumbers(page).orEmpty()
 
     suspend fun imageForPage(page: Page): ImagePage {
         val imageFile = imageFileForPage(page)
@@ -42,6 +44,7 @@ class ImageDataService(
     }
 
     suspend fun wordFrames(page: Page): WordFrameCollection {
+        if (persistence == null) return WordFrameCollection(emptyList())
         val plainWordFrames = persistence.wordFrameCollectionForPage(page)
         return processor.processWordFrames(plainWordFrames)
     }
@@ -52,5 +55,5 @@ class ImageDataService(
     }
 
     private fun imageFileForPage(page: Page): File =
-        File(imagesDirectory, "page${page.pageNumber.as3DigitString()}.png")
+        File(imagesDirectory, "page${page.pageNumber.as3DigitString()}.$imageFileExtension")
 }
