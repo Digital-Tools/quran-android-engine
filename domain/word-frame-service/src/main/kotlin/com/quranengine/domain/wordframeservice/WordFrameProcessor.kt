@@ -71,8 +71,10 @@ class WordFrameProcessor {
 
         return lines.mapIndexed { i, line ->
             val mutableLine = line.toMutableList()
-            mutableLine[0] = rightEdge[i]
-            mutableLine[mutableLine.size - 1] = leftEdge[i]
+            // One side each: a line with a single frame is both edges.
+            mutableLine[0] = mutableLine[0].copy(maxX = rightEdge[i].maxX)
+            val last = mutableLine.size - 1
+            mutableLine[last] = mutableLine[last].copy(minX = leftEdge[i].minX)
             mutableLine.toList()
         }.toMutableList()
     }
