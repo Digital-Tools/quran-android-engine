@@ -12,17 +12,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.quranengine.core.localization.tr
 import com.quranengine.core.localization.trf
+import com.quranengine.domain.qurantextkit.englishName
+import com.quranengine.domain.qurantextkit.plainArabicName
 import com.quranengine.model.quranannotations.LastPage
 import com.quranengine.model.qurankit.Page
 import com.quranengine.model.qurankit.Sura
-import com.quranengine.domain.qurantextkit.englishName
-import com.quranengine.domain.qurantextkit.plainArabicName
 import com.quranengine.ui.components.KhitmaCard
 import com.quranengine.ui.components.KhitmaProgress
 import com.quranengine.ui.components.NoorAccessory
@@ -97,8 +102,10 @@ fun HomeScreen(
             // Last pages section
             if (lastPages.isNotEmpty()) {
                 item(key = "recent-pages") {
+                    // The suras stay in reach: more recent pages only on request.
+                    var showsAll by rememberSaveable { mutableStateOf(false) }
                     NoorSection(
-                        items = lastPages,
+                        items = if (showsAll) lastPages else lastPages.take(FEW_LAST_PAGES),
                         title = tr("Recent Pages"),
                     ) { lastPage ->
                         val sura = lastPage.page.startSura
@@ -115,6 +122,14 @@ fun HomeScreen(
                             },
                             onClick = { onSelectPage(lastPage.page) },
                         )
+                    }
+                    if (!showsAll && lastPages.size > FEW_LAST_PAGES) {
+                        TextButton(
+                            onClick = { showsAll = true },
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        ) {
+                            Text(tr("Show all recent pages"), color = QuranTheme.mizanGold)
+                        }
                     }
                 }
             }
@@ -174,3 +189,5 @@ private fun relativeTime(instant: Instant): String {
     if (now - instant.toEpochMilli() < DateUtils.MINUTE_IN_MILLIS) return tr("Just now")
     return DateUtils.getRelativeTimeSpanString(instant.toEpochMilli(), now, DateUtils.MINUTE_IN_MILLIS).toString()
 }
+
+private const val FEW_LAST_PAGES = 3

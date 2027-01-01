@@ -176,8 +176,8 @@ fun AppStructureScreen(
                 val viewModel: BookmarksViewModel = hiltViewModel()
                 BookmarksScreen(
                     viewModel = viewModel,
-                    onNavigateToPage = { bookmark ->
-                        navController.navigate(AppRoute.QuranView(bookmark.page.pageNumber).route)
+                    onNavigateToPage = { page ->
+                        navController.navigate(AppRoute.QuranView(page.pageNumber).route)
                     },
                 )
             }

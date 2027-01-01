@@ -17,40 +17,42 @@ import com.quranengine.data.sqlite.ReadOnlyDatabase
 import com.quranengine.data.wordframe.SqliteWordFramePersistence
 import com.quranengine.domain.annotationservice.LastPageService
 import com.quranengine.domain.annotationservice.LastPageUpdater
+import com.quranengine.domain.annotationservice.NamedPlaceService
 import com.quranengine.domain.annotationservice.NoteService
 import com.quranengine.domain.annotationservice.PageBookmarkService
 import com.quranengine.domain.imageservice.FontPageRenderer
 import com.quranengine.domain.imageservice.FontPageStore
 import com.quranengine.domain.imageservice.ImageDataService
 import com.quranengine.domain.qurantextkit.AyahShareUseCase
-import com.quranengine.domain.qurantextkit.decoratedName
-import com.quranengine.domain.qurantextkit.englishName
 import com.quranengine.domain.qurantextkit.QuranContentStatePreferences
 import com.quranengine.domain.qurantextkit.QuranTextDataService
+import com.quranengine.domain.qurantextkit.decoratedName
+import com.quranengine.domain.qurantextkit.englishName
 import com.quranengine.domain.qurantextkit.localizedName
 import com.quranengine.domain.qurantextkit.localizedQuarterName
 import com.quranengine.domain.readingservice.ReadingAssetsInstaller
-import com.quranengine.domain.readingservice.ReadingResourcesService
 import com.quranengine.domain.readingservice.ReadingHighlightStyle
 import com.quranengine.domain.readingservice.ReadingPreferences
+import com.quranengine.domain.readingservice.ReadingResourcesService
 import com.quranengine.domain.readingservice.imageResources
 import com.quranengine.domain.readingservice.localPath
 import com.quranengine.domain.translationservice.QuranContentBootstrap
+import com.quranengine.domain.translationservice.SelectedTranslationsPreferences
+import com.quranengine.features.audiobanner.AyahPlaybackProgress
 import com.quranengine.features.qurancontent.ContentState
 import com.quranengine.features.quranimage.ContentImageState
 import com.quranengine.features.quranimage.printedPageRoomyVisibleWidth
 import com.quranengine.features.quranimage.printedPageVisibleWidth
 import com.quranengine.features.qurantranslation.TranslationItem
-import com.quranengine.features.audiobanner.AyahPlaybackProgress
+import com.quranengine.model.quranannotations.NamedPlace
+import com.quranengine.model.quranannotations.Note
 import com.quranengine.model.qurangeometry.WordFrameCollection
 import com.quranengine.model.qurankit.AyahNumber
 import com.quranengine.model.qurankit.Page
 import com.quranengine.model.qurankit.Reading
-import com.quranengine.model.quranannotations.Note
 import com.quranengine.model.qurankit.arrayTo
 import com.quranengine.model.qurantext.QuranMode
 import com.quranengine.model.qurantext.TranslationText
-import com.quranengine.domain.translationservice.SelectedTranslationsPreferences
 import com.quranengine.ui.quran.ImageDecorations
 import com.quranengine.ui.quran.QuranImageRenderMode
 import com.quranengine.ui.quran.R
@@ -64,11 +66,15 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Named
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,6 +95,7 @@ class QuranViewViewModel @Inject constructor(
     private val ayahShareUseCase: AyahShareUseCase,
     private val selectedTranslationsPreferences: SelectedTranslationsPreferences,
     private val pageBookmarkService: PageBookmarkService,
+    private val namedPlaceService: NamedPlaceService,
     private val noteService: NoteService,
     private val lastPageService: LastPageService,
     private val lastPageUpdater: LastPageUpdater,
@@ -123,6 +130,11 @@ class QuranViewViewModel @Inject constructor(
 
     private val _translationContentStates = MutableStateFlow<Map<Int, ContentState<TranslationPageContent>>>(emptyMap())
     val translationContentStates: StateFlow<Map<Int, ContentState<TranslationPageContent>>> = _translationContentStates.asStateFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val namedPlaces: StateFlow<List<NamedPlace>> = readingPreferences.readingFlow
+        .flatMapLatest { namedPlaceService.places(it.quran) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private val _userMessage = MutableStateFlow<String?>(null)
     val userMessage: StateFlow<String?> = _userMessage.asStateFlow()
@@ -197,6 +209,16 @@ class QuranViewViewModel @Inject constructor(
             pageNumber = _state.value.currentPage,
             toggle = true,
         )
+    }
+
+    fun addNamedPlace(name: String) {
+        currentReading.pageOrNull(_state.value.currentPage)?.let { namedPlaceService.add(name, it) }
+    }
+
+    fun moveNamedPlaceHere(place: NamedPlace) {
+        val page = currentReading.pageOrNull(_state.value.currentPage) ?: return
+        namedPlaceService.move(place.id, page)
+        _userMessage.value = trf("“%s” is here now", place.name)
     }
 
     fun addBookmarkForAyah(ayah: AyahNumber) {

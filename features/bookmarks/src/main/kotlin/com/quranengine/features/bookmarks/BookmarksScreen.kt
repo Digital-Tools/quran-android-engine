@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,7 +17,10 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.StickyNote2
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,7 +38,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,22 +49,27 @@ import com.quranengine.core.localization.tr
 import com.quranengine.core.localization.trf
 import com.quranengine.domain.qurantextkit.englishName
 import com.quranengine.domain.qurantextkit.plainArabicName
+import com.quranengine.model.quranannotations.NamedPlace
 import com.quranengine.model.quranannotations.PageBookmark
+import com.quranengine.model.qurankit.Page
 import com.quranengine.ui.components.DataUnavailableView
 import com.quranengine.ui.components.NoorAccessory
 import com.quranengine.ui.components.NoorListItem
 import com.quranengine.ui.components.NoorSection
+import com.quranengine.ui.components.PlaceNameDialog
 import com.quranengine.ui.theme.QuranTheme
+import com.quranengine.ui.theme.placeColor
 import java.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookmarksScreen(
     viewModel: BookmarksViewModel,
-    onNavigateToPage: (PageBookmark) -> Unit,
+    onNavigateToPage: (Page) -> Unit,
     onNavigateToNotes: (() -> Unit)? = null,
 ) {
     val bookmarks by viewModel.bookmarks.collectAsState()
+    val places by viewModel.places.collectAsState()
     val error by viewModel.error.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -106,10 +117,10 @@ fun BookmarksScreen(
         },
         containerColor = QuranTheme.colors.background,
     ) { padding ->
-        if (bookmarks.isEmpty()) {
+        if (bookmarks.isEmpty() && places.isEmpty()) {
             DataUnavailableView(
                 title = tr("No Bookmarks"),
-                message = tr("Pages you bookmark will appear here."),
+                message = tr("Pages you bookmark will appear here.") + "\n\n" + tr(PLACES_HINT),
                 modifier = Modifier.padding(padding),
                 image = {
                     Icon(
@@ -128,14 +139,28 @@ fun BookmarksScreen(
                     .verticalScroll(rememberScrollState()),
             ) {
                 NoorSection(
-                    items = bookmarks,
-                    title = tr("Saved Pages"),
-                ) { bookmark ->
-                    SwipeToDeleteBookmarkItem(
-                        bookmark = bookmark,
-                        onDelete = { viewModel.deleteBookmark(bookmark) },
-                        onClick = { onNavigateToPage(bookmark) },
+                    items = places,
+                    title = tr("Places"),
+                    footer = tr(PLACES_HINT),
+                ) { place ->
+                    PlaceItem(
+                        place = place,
+                        onRename = { viewModel.renamePlace(place, it) },
+                        onDelete = { viewModel.deletePlace(place) },
+                        onClick = { onNavigateToPage(place.page) },
                     )
+                }
+                if (bookmarks.isNotEmpty()) {
+                    NoorSection(
+                        items = bookmarks,
+                        title = tr("Saved Pages"),
+                    ) { bookmark ->
+                        SwipeToDeleteBookmarkItem(
+                            bookmark = bookmark,
+                            onDelete = { viewModel.deleteBookmark(bookmark) },
+                            onClick = { onNavigateToPage(bookmark.page) },
+                        )
+                    }
                 }
             }
         }
@@ -205,6 +230,70 @@ private fun SwipeToDeleteBookmarkItem(
         )
     }
 }
+
+@Composable
+private fun PlaceItem(
+    place: NamedPlace,
+    onRename: (String) -> Unit,
+    onDelete: () -> Unit,
+    onClick: () -> Unit,
+) {
+    var showMenu by remember { mutableStateOf(false) }
+    var showRename by remember { mutableStateOf(false) }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        NoorListItem(
+            title = place.name,
+            modifier = Modifier.weight(1f),
+            subtitle = place.page.startSura.englishName(),
+            accessory = NoorAccessory.TextAccessory(trf("Page %s", place.page.pageNumber)),
+            image = {
+                Icon(
+                    imageVector = Icons.Default.Bookmark,
+                    contentDescription = null,
+                    tint = placeColor(place.color.ordinal),
+                )
+            },
+            onClick = onClick,
+        )
+        Box {
+            IconButton(onClick = { showMenu = true }) {
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = tr("More"),
+                    tint = QuranTheme.colors.secondaryText,
+                )
+            }
+            DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                DropdownMenuItem(
+                    text = { Text(tr("Rename")) },
+                    onClick = {
+                        showMenu = false
+                        showRename = true
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(tr("Delete")) },
+                    onClick = {
+                        showMenu = false
+                        onDelete()
+                    },
+                )
+            }
+        }
+    }
+    if (showRename) {
+        PlaceNameDialog(
+            title = tr("Rename"),
+            initialName = place.name,
+            onSave = onRename,
+            onDismiss = { showRename = false },
+        )
+    }
+}
+
+private const val PLACES_HINT =
+    "Keep up to three places, each with its own name. While reading, hold the bookmark button to add one or to move it to the page you are on."
 
 /** "Just now", "5 minutes ago", "Yesterday", or the date for older bookmarks, like iOS `timeAgo()`. */
 private fun relativeTime(instant: Instant): String {

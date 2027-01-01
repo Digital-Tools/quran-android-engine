@@ -11,6 +11,8 @@ dependencies {
     implementation(project(":core:preferences"))
     implementation(libs.coroutines.core)
     implementation(libs.timber)
+
+    testImplementation(libs.junit)
 }
 
 android {

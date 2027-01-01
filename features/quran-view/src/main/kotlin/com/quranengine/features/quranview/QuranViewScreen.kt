@@ -3,10 +3,15 @@ package com.quranengine.features.quranview
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccessTimeFilled
@@ -17,21 +22,25 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.quranengine.core.localization.tr
+import com.quranengine.model.quranannotations.NamedPlace
 import com.quranengine.model.quranannotations.Note
 import com.quranengine.model.qurankit.AyahNumber
 import com.quranengine.ui.audiobanner.AudioBannerView
+import com.quranengine.ui.components.PlaceNameDialog
 import com.quranengine.ui.theme.MatchSystemBarsToChrome
 import com.quranengine.ui.theme.QuranTheme
 import com.quranengine.ui.theme.audioBannerBackground
 import com.quranengine.ui.theme.chromeBackground
 import com.quranengine.ui.theme.themedBackground
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun QuranViewScreen(
     state: QuranViewState,
@@ -52,6 +61,9 @@ fun QuranViewScreen(
     onBack: () -> Unit = {},
     onToggleMode: () -> Unit = {},
     onToggleBookmark: () -> Unit = {},
+    namedPlaces: List<NamedPlace> = emptyList(),
+    onMovePlaceHere: (NamedPlace) -> Unit = {},
+    onAddPlace: (String) -> Unit = {},
     onAudioPlayPause: () -> Unit = {},
     onAudioForward: () -> Unit = {},
     onAudioBackward: () -> Unit = {},
@@ -67,6 +79,9 @@ fun QuranViewScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showPageMenu by remember { mutableStateOf(false) }
+    var showPlacesMenu by remember { mutableStateOf(false) }
+    var showNewPlace by remember { mutableStateOf(false) }
+    var placesMenuAnchor by remember { mutableStateOf<Offset?>(null) }
     var pageMenuAnchor by remember { mutableStateOf<Offset?>(null) }
     var showPrayerTimesSheet by remember { mutableStateOf(false) }
     val view = LocalView.current
@@ -139,10 +154,27 @@ fun QuranViewScreen(
                         )
                     }
                     Spacer(modifier = Modifier.weight(1f))
-                    IconButton(onClick = onToggleBookmark) {
+                    // A tap marks the page; holding the button shows the named places.
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .onGloballyPositioned { coords ->
+                                placesMenuAnchor = coords.localToRoot(
+                                    Offset(coords.size.width / 2f, coords.size.height.toFloat()),
+                                )
+                            }
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .combinedClickable(
+                                role = Role.Button,
+                                onLongClickLabel = tr("Places"),
+                                onLongClick = { showPlacesMenu = true },
+                                onClick = onToggleBookmark,
+                            ),
+                    ) {
                         Icon(
                             imageVector = if (state.isCurrentPageBookmarked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
-                            contentDescription = if (state.isCurrentPageBookmarked) "Remove page bookmark" else "Save page bookmark",
+                            contentDescription = tr(if (state.isCurrentPageBookmarked) "Remove Bookmark" else "Bookmark Page"),
                             tint = if (state.isCurrentPageBookmarked) QuranTheme.bookmark else QuranTheme.mizanGold
                         )
                     }
@@ -234,6 +266,25 @@ fun QuranViewScreen(
                 actions = ayahMenuActions,
                 noteState = noteState,
                 highlightingColor = highlightingColor,
+            )
+        }
+
+        if (showPlacesMenu) {
+            PlacesMenuSheet(
+                places = namedPlaces,
+                visiblePages = state.visiblePages,
+                onMoveHere = onMovePlaceHere,
+                onNewPlace = { showNewPlace = true },
+                onDismiss = { showPlacesMenu = false },
+                anchorInRoot = placesMenuAnchor,
+            )
+        }
+        if (showNewPlace) {
+            PlaceNameDialog(
+                title = tr("New place"),
+                initialName = "",
+                onSave = onAddPlace,
+                onDismiss = { showNewPlace = false },
             )
         }
 

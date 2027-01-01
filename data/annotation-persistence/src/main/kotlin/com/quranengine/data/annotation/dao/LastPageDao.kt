@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 abstract class LastPageDao {
 
     companion object {
-        const val MAX_LAST_PAGES = 3
+        const val MAX_LAST_PAGES = 10
     }
 
     @Query("SELECT * FROM last_pages ORDER BY modified_on DESC")

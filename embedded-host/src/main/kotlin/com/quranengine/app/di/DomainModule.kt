@@ -25,6 +25,7 @@ import com.quranengine.data.versetext.VerseTextPersistence
 import com.quranengine.domain.annotationservice.LastPageService
 import com.quranengine.domain.annotationservice.LastPageUpdater
 import com.quranengine.domain.annotationservice.NoteService
+import com.quranengine.domain.annotationservice.NamedPlaceService
 import com.quranengine.domain.annotationservice.PageBookmarkService
 import com.quranengine.data.annotation.persistence.NotePersistence
 import com.quranengine.domain.quranaudiokit.AudioPreferences
@@ -125,6 +126,11 @@ object DomainModule {
     @Singleton
     fun provideQuranContentStatePreferences(preferences: Preferences): QuranContentStatePreferences =
         QuranContentStatePreferences(preferences)
+
+    @Provides
+    @Singleton
+    fun provideNamedPlaceService(preferences: Preferences): NamedPlaceService =
+        NamedPlaceService(preferences)
 
     @Provides
     @Singleton

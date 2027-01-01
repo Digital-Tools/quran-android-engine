@@ -25,6 +25,7 @@ internal val swahiliText: Map<String, String> = mapOf(
     "Pages %s-%s" to "Kurasa %s-%s",
     "Hizb %s" to "Hizbu %s",
     "Recent Pages" to "Kurasa za karibuni",
+    "Show all recent pages" to "Onyesha kurasa zote za karibuni",
     "Makki" to "Makki",
     "Madani" to "Madani",
     "Just now" to "Sasa hivi",
@@ -94,6 +95,14 @@ internal val swahiliText: Map<String, String> = mapOf(
     // Bookmarks and notes
     "No Bookmarks" to "Hakuna alama",
     "Pages you bookmark will appear here." to "Kurasa unazowekea alama zitaonekana hapa.",
+    "Places" to "Sehemu zangu",
+    "Keep up to three places, each with its own name. While reading, hold the bookmark button to add one or to move it to the page you are on." to
+        "Weka hadi sehemu tatu, kila moja na jina lake. Ukisoma, shikilia kitufe cha alama ili uongeze sehemu au uihamishie kwenye ukurasa ulio nao.",
+    "New place" to "Sehemu mpya",
+    "Name, for example Khitma" to "Jina, kwa mfano Khitma",
+    "Move “%s” here" to "Hamishia “%s” hapa",
+    "“%s” is here now" to "“%s” ipo hapa sasa",
+    "Rename" to "Badilisha jina",
     "Saved Pages" to "Kurasa zilizohifadhiwa",
     "Delete all bookmarks" to "Futa alama zote",
     "No Notes" to "Hakuna maelezo",

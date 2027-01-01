@@ -5,6 +5,7 @@ import com.quranengine.data.sqlite.PersistenceError
 import com.quranengine.data.sqlite.firstOrNull
 import com.quranengine.data.sqlite.getIntColumn
 import com.quranengine.data.sqlite.getStringColumn
+import com.quranengine.data.sqlite.getStringColumnOrNull
 import com.quranengine.data.sqlite.map
 import com.quranengine.model.qurankit.AyahNumber
 import com.quranengine.model.qurankit.Quran
@@ -79,18 +80,20 @@ class SqliteVerseTextPersistence(
     override suspend fun search(term: String, quran: Quran): List<SearchResult> =
         withContext(Dispatchers.IO) {
             db.read { database ->
-                val cursor = database.rawQuery(
-                    "SELECT text, sura, ayah FROM $SEARCH_TABLE WHERE text LIKE '%' || ? || '%'",
-                    arrayOf(term)
-                )
-                cursor.map { c ->
-                    val text = c.getStringColumn("text")
-                    val sura = c.getIntColumn("sura")
-                    val ayah = c.getIntColumn("ayah")
-                    val verse = AyahNumber(quran, sura, ayah)
-                        ?: throw PersistenceError.General("Invalid verse sura=$sura ayah=$ayah")
-                    SearchResult(verse, text)
+                val pattern = term.searchNormalized()
+                val results = mutableListOf<SearchResult>()
+                database.rawQuery("SELECT text, sura, ayah FROM $SEARCH_TABLE", null).use { c ->
+                    while (c.moveToNext()) {
+                        val text = c.getStringColumnOrNull("text") ?: continue
+                        if (!text.searchNormalized().containsSearchPattern(pattern)) continue
+                        val sura = c.getIntColumn("sura")
+                        val ayah = c.getIntColumn("ayah")
+                        val verse = AyahNumber(quran, sura, ayah)
+                            ?: throw PersistenceError.General("Invalid verse sura=$sura ayah=$ayah")
+                        results += SearchResult(verse, text)
+                    }
                 }
+                results
             }
         }
 

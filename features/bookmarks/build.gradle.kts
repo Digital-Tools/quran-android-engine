@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":model:quran-annotations"))
     implementation(project(":domain:annotation-service"))
     implementation(project(":domain:quran-text-kit"))
+    implementation(project(":domain:reading-service"))
     implementation(project(":core:localization"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

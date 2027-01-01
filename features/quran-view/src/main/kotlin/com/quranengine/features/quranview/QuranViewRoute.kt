@@ -49,6 +49,7 @@ fun QuranViewRoute(
     val pageContentStates by viewModel.pageContentStates.collectAsState()
     val translationContentStates by viewModel.translationContentStates.collectAsState()
     val userMessage by viewModel.userMessage.collectAsState()
+    val namedPlaces by viewModel.namedPlaces.collectAsState()
     val readingDownload by viewModel.readingDownload.collectAsState()
     val audioError by audioBannerViewModel.error.collectAsState()
     val audioBannerState by audioBannerViewModel.audioBannerState.collectAsState()
@@ -203,6 +204,9 @@ fun QuranViewRoute(
         onToggleBars = viewModel::toggleBars,
         onToggleMode = viewModel::toggleQuranMode,
         onToggleBookmark = viewModel::toggleCurrentPageBookmark,
+        namedPlaces = namedPlaces,
+        onMovePlaceHere = viewModel::moveNamedPlaceHere,
+        onAddPlace = viewModel::addNamedPlace,
         onAudioPlayPause = {
             activePlaybackRange?.let { (from, to) ->
                 audioBannerViewModel.togglePlayPause(from, to)
