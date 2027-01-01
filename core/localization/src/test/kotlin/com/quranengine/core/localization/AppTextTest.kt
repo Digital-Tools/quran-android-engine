@@ -19,7 +19,7 @@ class AppTextTest {
     @Test
     fun kiswahiliWhenTheHostSaysSo() {
         AppLanguage.code = "sw"
-        assertThat(tr("Bookmarks")).isEqualTo("Alama")
+        assertThat(tr("Bookmarks")).isEqualTo("Alamisho")
         assertThat(trf("Juz %s", 3)).isEqualTo("Juzuu 3")
         assertThat(trf("Page %s", 12)).isEqualTo("Ukurasa 12")
     }

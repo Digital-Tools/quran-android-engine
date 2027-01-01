@@ -2,7 +2,7 @@ package com.quranengine.core.localization
 
 /**
  * Kiswahili for the reader's UI words, keyed by their English text ([tr]).
- * Plain Kiswahili, the Mizan app's own words (Sura, Aya, Juzuu, Alama, Tafuta,
+ * Plain Kiswahili, the Mizan app's own words (Sura, Aya, Juzuu, Alamisho, Tafuta,
  * Mipangilio); the same as quran-ios sw.lproj where both have the word.
  * DRAFT: to be checked (JUWATA) before release.
  */
@@ -10,7 +10,7 @@ internal val swahiliText: Map<String, String> = mapOf(
     // Tabs and sections
     "Home" to "Mwanzo",
     "Notes" to "Maelezo",
-    "Bookmarks" to "Alama",
+    "Bookmarks" to "Alamisho",
     "Search" to "Tafuta",
     "Settings" to "Mipangilio",
     "Suras" to "Sura",
@@ -74,10 +74,10 @@ internal val swahiliText: Map<String, String> = mapOf(
     "Delete Highlight" to "Futa rangi",
     "Repeat" to "Rudia",
     "Translation/Tafseer" to "Tafsiri",
-    "Bookmark Page" to "Weka alama kwenye ukurasa",
-    "Remove Bookmark" to "Ondoa alama",
-    "Save page bookmark" to "Weka alama kwenye ukurasa",
-    "Remove page bookmark" to "Ondoa alama ya ukurasa",
+    "Bookmark Page" to "Weka alamisho kwenye ukurasa",
+    "Remove Bookmark" to "Ondoa alamisho",
+    "Save page bookmark" to "Weka alamisho kwenye ukurasa",
+    "Remove page bookmark" to "Ondoa alamisho ya ukurasa",
     "Show Translations" to "Onyesha tafsiri",
     "Show Arabic" to "Onyesha Kiarabu",
     "Manage Translations" to "Simamia tafsiri",
@@ -89,22 +89,22 @@ internal val swahiliText: Map<String, String> = mapOf(
     "Unable to remove highlight." to "Imeshindwa kuondoa rangi.",
     "Unable to save note." to "Imeshindwa kuhifadhi maelezo.",
     "Unable to share ayah." to "Imeshindwa kusambaza aya.",
-    "Unable to update bookmark." to "Imeshindwa kubadilisha alama.",
+    "Unable to update bookmark." to "Imeshindwa kubadilisha alamisho.",
     "Unable to play this verse." to "Imeshindwa kucheza aya hii.",
 
     // Bookmarks and notes
-    "No Bookmarks" to "Hakuna alama",
-    "Pages you bookmark will appear here." to "Kurasa unazowekea alama zitaonekana hapa.",
-    "Places" to "Sehemu zangu",
+    "No Bookmarks" to "Hakuna alamisho",
+    "Pages you bookmark will appear here." to "Kurasa unazowekea alamisho zitaonekana hapa.",
+    "Places" to "Ninaposoma",
     "Keep up to three places, each with its own name. While reading, hold the bookmark button to add one or to move it to the page you are on." to
-        "Weka hadi sehemu tatu, kila moja na jina lake. Ukisoma, shikilia kitufe cha alama ili uongeze sehemu au uihamishie kwenye ukurasa ulio nao.",
-    "New place" to "Sehemu mpya",
+        "Weka alamisho hadi tatu zenye majina, kwa mfano Khitma au Hifdhi. Ukiwa kwenye ukurasa, bonyeza kitufe cha alamisho kwa muda, kisha chagua jina.",
+    "New place" to "Alamisho mpya",
     "Name, for example Khitma" to "Jina, kwa mfano Khitma",
     "Move “%s” here" to "Hamishia “%s” hapa",
     "“%s” is here now" to "“%s” ipo hapa sasa",
     "Rename" to "Badilisha jina",
     "Saved Pages" to "Kurasa zilizohifadhiwa",
-    "Delete all bookmarks" to "Futa alama zote",
+    "Delete all bookmarks" to "Futa alamisho zote",
     "No Notes" to "Hakuna maelezo",
     "Notes you add to ayahs will appear here." to "Maelezo unayoongeza kwenye aya yataonekana hapa.",
     "Saved Notes" to "Maelezo yaliyohifadhiwa",
